@@ -148,6 +148,7 @@ public class SolenoidDataGenerator {
             addBlock(MagnetiteBlocks.MAGNETITE_ORE, "Magnetite Ore");
             addBlock(MagnetiteBlocks.DEEPSLATE_MAGNETITE_ORE, "Deepslate Magnetite Ore");
             addBlock(MagnetiteBlocks.MONAZITE_ORE, "Monazite Ore");
+            addBlock(MagnetiteBlocks.DEEPSLATE_MONAZITE_ORE, "Deepslate Monazite Ore");
             addItem(MagnetiteItems.RAW_MAGNETITE, "Raw Magnetite");
             addItem(MagnetiteItems.MAGNETITE_INGOT, "Magnetite Ingot");
             addItem(MagnetiteItems.MAGNET, "Magnet");
@@ -356,6 +357,8 @@ public class SolenoidDataGenerator {
                     createOreDrop(MagnetiteBlocks.DEEPSLATE_MAGNETITE_ORE.get(), MagnetiteItems.RAW_MAGNETITE.get()));
             add(MagnetiteBlocks.MONAZITE_ORE.get(),
                     createMonaziteOreDrops(MagnetiteBlocks.MONAZITE_ORE.get(), MagnetiteItems.RAW_MONAZITE.get()));
+            add(MagnetiteBlocks.DEEPSLATE_MONAZITE_ORE.get(),
+                    createMonaziteOreDrops(MagnetiteBlocks.DEEPSLATE_MONAZITE_ORE.get(), MagnetiteItems.RAW_MONAZITE.get()));
             dropSelf(EmfBlocks.HAND_CRANK_GENERATOR.get());
             dropSelf(EmfBlocks.COPPER_CABLE.get());
             dropSelf(EmfBlocks.EMF_SOURCE.get());
@@ -406,16 +409,19 @@ public class SolenoidDataGenerator {
         protected void addTags(HolderLookup.Provider lookup) {
             var magOre = MagnetiteBlocks.MAGNETITE_ORE.get();
             var deepOre = MagnetiteBlocks.DEEPSLATE_MAGNETITE_ORE.get();
+            var monOre = MagnetiteBlocks.MONAZITE_ORE.get();
+            var deepMonOre = MagnetiteBlocks.DEEPSLATE_MONAZITE_ORE.get();
 
-            tag(BlockTags.MINEABLE_WITH_PICKAXE).add(magOre, deepOre, MagnetiteBlocks.MONAZITE_ORE.get(), EmfBlocks.MOB_MAGNET.get(), EmfBlocks.MAGNETIC_CRANE.get(), EmfBlocks.VACUUM_TUBE.get());
-            tag(BlockTags.NEEDS_STONE_TOOL).add(magOre, deepOre, MagnetiteBlocks.MONAZITE_ORE.get(), EmfBlocks.MOB_MAGNET.get(), EmfBlocks.MAGNETIC_CRANE.get(), EmfBlocks.VACUUM_TUBE.get());
+            tag(BlockTags.MINEABLE_WITH_PICKAXE).add(magOre, deepOre, monOre, deepMonOre, EmfBlocks.MOB_MAGNET.get(), EmfBlocks.MAGNETIC_CRANE.get(), EmfBlocks.VACUUM_TUBE.get());
+            tag(BlockTags.NEEDS_STONE_TOOL).add(magOre, deepOre, monOre, deepMonOre, EmfBlocks.MOB_MAGNET.get(), EmfBlocks.MAGNETIC_CRANE.get(), EmfBlocks.VACUUM_TUBE.get());
 
-            tag(Tags.Blocks.ORES).add(magOre, deepOre, MagnetiteBlocks.MONAZITE_ORE.get());
+            tag(Tags.Blocks.ORES).add(magOre, deepOre, monOre, deepMonOre);
             tag(TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("c", "ores/monazite")))
-                    .add(MagnetiteBlocks.MONAZITE_ORE.get());
+                    .add(monOre, deepMonOre);
 
             tag(SolenoidTags.Blocks.CONDUCTIVE).add(
-                    MagnetiteBlocks.MONAZITE_ORE.get(),
+                    monOre,
+                    deepMonOre,
                     net.minecraft.world.level.block.Blocks.COPPER_ORE,
                     net.minecraft.world.level.block.Blocks.DEEPSLATE_COPPER_ORE,
                     net.minecraft.world.level.block.Blocks.GOLD_ORE,
@@ -455,12 +461,13 @@ public class SolenoidDataGenerator {
             var magOreItem = MagnetiteBlocks.MAGNETITE_ORE_ITEM.get();
             var deepOreItem = MagnetiteBlocks.DEEPSLATE_MAGNETITE_ORE_ITEM.get();
             var monOreItem = MagnetiteBlocks.MONAZITE_ORE_ITEM.get();
+            var deepMonOreItem = MagnetiteBlocks.DEEPSLATE_MONAZITE_ORE_ITEM.get();
             var raw = MagnetiteItems.RAW_MAGNETITE.get();
             var ingot = MagnetiteItems.MAGNETITE_INGOT.get();
 
-            tag(Tags.Items.ORES).add(magOreItem, deepOreItem, monOreItem);
+            tag(Tags.Items.ORES).add(magOreItem, deepOreItem, monOreItem, deepMonOreItem);
             tag(ctag("ores/magnetite")).add(magOreItem, deepOreItem);
-            tag(ctag("ores/monazite")).add(monOreItem);
+            tag(ctag("ores/monazite")).add(monOreItem, deepMonOreItem);
 
             tag(Tags.Items.RAW_MATERIALS).add(raw);
             tag(ctag("raw_materials/magnetite")).add(raw);
@@ -524,7 +531,10 @@ public class SolenoidDataGenerator {
                                                 List.of(
                                                         OreConfiguration.target(
                                                                 new TagMatchTest(STONE_ORE_REPLACEABLES),
-                                                                MagnetiteBlocks.MONAZITE_ORE.get().defaultBlockState())),
+                                                                MagnetiteBlocks.MONAZITE_ORE.get().defaultBlockState()),
+                                                        OreConfiguration.target(
+                                                                new TagMatchTest(DEEPSLATE_ORE_REPLACEABLES),
+                                                                MagnetiteBlocks.DEEPSLATE_MONAZITE_ORE.get().defaultBlockState())),
                                                 4,
                                                 0.0f)));
                     })
@@ -555,7 +565,7 @@ public class SolenoidDataGenerator {
                                                 CountPlacement.of(net.minecraft.util.valueproviders.UniformInt.of(3, 16)),
                                                 InSquarePlacement.spread(),
                                                 HeightRangePlacement.triangle(
-                                                        net.minecraft.world.level.levelgen.VerticalAnchor.absolute(0),
+                                                        net.minecraft.world.level.levelgen.VerticalAnchor.absolute(-48),
                                                         net.minecraft.world.level.levelgen.VerticalAnchor.absolute(128)),
                                                 BiomeFilter.biome())));
                     })

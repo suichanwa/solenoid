@@ -44,6 +44,7 @@ public class Solenoid {
                 output.accept(MagnetiteBlocks.MAGNETITE_ORE_ITEM);
                 output.accept(MagnetiteBlocks.DEEPSLATE_MAGNETITE_ORE_ITEM);
                 output.accept(MagnetiteBlocks.MONAZITE_ORE_ITEM);
+                output.accept(MagnetiteBlocks.DEEPSLATE_MONAZITE_ORE_ITEM);
                 // Components
                 output.accept(MagnetiteItems.RAW_MAGNETITE);
                 output.accept(MagnetiteItems.RAW_MONAZITE);

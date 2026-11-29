@@ -39,4 +39,13 @@ public class MagnetiteBlocks {
     public static final DeferredItem<BlockItem> MONAZITE_ORE_ITEM = ITEMS.registerSimpleBlockItem(
             MONAZITE_ORE
     );
+
+    public static final DeferredBlock<Block> DEEPSLATE_MONAZITE_ORE = BLOCKS.registerSimpleBlock(
+            "deepslate_monazite_ore",
+            p -> p.strength(4.5f, 3.0f).requiresCorrectToolForDrops().sound(SoundType.DEEPSLATE)
+    );
+
+    public static final DeferredItem<BlockItem> DEEPSLATE_MONAZITE_ORE_ITEM = ITEMS.registerSimpleBlockItem(
+            DEEPSLATE_MONAZITE_ORE
+    );
 }

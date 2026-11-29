@@ -20,7 +20,7 @@
           "absolute": 128
         },
         "min_inclusive": {
-          "absolute": 0
+          "absolute": -48
         }
       }
     },
