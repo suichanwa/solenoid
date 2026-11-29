@@ -1,3 +1,44 @@
 {
-  "parent": "solenoid:block/copper_cable_core"
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "solenoid:block/copper_cable_core",
+    "core": "solenoid:block/copper_cable_core",
+    "arm": "solenoid:block/copper_cable_arm"
+  },
+  "elements": [
+    {
+      "from": [ 4, 4, 4 ],
+      "to": [ 12, 12, 12 ],
+      "faces": {
+        "north": { "texture": "#core", "uv": [ 0, 0, 16, 16 ] },
+        "east":  { "texture": "#core", "uv": [ 0, 0, 16, 16 ] },
+        "south": { "texture": "#core", "uv": [ 0, 0, 16, 16 ] },
+        "west":  { "texture": "#core", "uv": [ 0, 0, 16, 16 ] },
+        "up":    { "texture": "#core", "uv": [ 0, 0, 16, 16 ] },
+        "down":  { "texture": "#core", "uv": [ 0, 0, 16, 16 ] }
+      }
+    },
+    {
+      "from": [ 5, 5, 0 ],
+      "to": [ 11, 11, 4 ],
+      "faces": {
+        "north": { "texture": "#core", "uv": [ 0, 0, 16, 16 ] },
+        "east":  { "texture": "#arm",  "uv": [ 0, 0, 16, 16 ], "rotation": 90 },
+        "west":  { "texture": "#arm",  "uv": [ 0, 0, 16, 16 ], "rotation": 90 },
+        "up":    { "texture": "#arm",  "uv": [ 0, 0, 16, 16 ] },
+        "down":  { "texture": "#arm",  "uv": [ 0, 0, 16, 16 ] }
+      }
+    },
+    {
+      "from": [ 5, 5, 12 ],
+      "to": [ 11, 11, 16 ],
+      "faces": {
+        "south": { "texture": "#core", "uv": [ 0, 0, 16, 16 ] },
+        "east":  { "texture": "#arm",  "uv": [ 0, 0, 16, 16 ], "rotation": 90 },
+        "west":  { "texture": "#arm",  "uv": [ 0, 0, 16, 16 ], "rotation": 90 },
+        "up":    { "texture": "#arm",  "uv": [ 0, 0, 16, 16 ] },
+        "down":  { "texture": "#arm",  "uv": [ 0, 0, 16, 16 ] }
+      }
+    }
+  ]
 }

@@ -50,15 +50,15 @@ public class CopperCableBlock extends BaseEntityBlock implements SimpleWaterlogg
         PROPERTY_MAP.put(Direction.DOWN, DOWN);
     }
 
-    private static final VoxelShape CORE_SHAPE = Block.box(5, 5, 5, 11, 11, 11);
+    private static final VoxelShape CORE_SHAPE = Block.box(4, 4, 4, 12, 12, 12);
     private static final Map<Direction, VoxelShape> ARM_SHAPES = new EnumMap<>(Direction.class);
     static {
-        ARM_SHAPES.put(Direction.NORTH, Block.box(5, 5, 0, 11, 11, 5));
-        ARM_SHAPES.put(Direction.SOUTH, Block.box(5, 5, 11, 11, 11, 16));
-        ARM_SHAPES.put(Direction.EAST, Block.box(11, 5, 5, 16, 11, 11));
-        ARM_SHAPES.put(Direction.WEST, Block.box(0, 5, 5, 5, 11, 11));
-        ARM_SHAPES.put(Direction.UP, Block.box(5, 11, 5, 11, 16, 11));
-        ARM_SHAPES.put(Direction.DOWN, Block.box(5, 0, 5, 11, 5, 11));
+        ARM_SHAPES.put(Direction.NORTH, Block.box(5, 5, 0, 11, 11, 4));
+        ARM_SHAPES.put(Direction.SOUTH, Block.box(5, 5, 12, 11, 11, 16));
+        ARM_SHAPES.put(Direction.EAST, Block.box(12, 5, 5, 16, 11, 11));
+        ARM_SHAPES.put(Direction.WEST, Block.box(0, 5, 5, 4, 11, 11));
+        ARM_SHAPES.put(Direction.UP, Block.box(5, 12, 5, 11, 16, 11));
+        ARM_SHAPES.put(Direction.DOWN, Block.box(5, 0, 5, 11, 4, 11));
     }
 
     public CopperCableBlock(Properties properties) {

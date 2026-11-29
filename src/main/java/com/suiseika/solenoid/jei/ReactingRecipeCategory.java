@@ -17,7 +17,7 @@ public class ReactingRecipeCategory extends AbstractSolenoidRecipeCategory<React
     public ReactingRecipeCategory(IGuiHelper guiHelper) {
         super(guiHelper, SolenoidJeiPlugin.REACTING,
                 Component.translatable("gui.solenoid.category.reacting"),
-                EmfBlocks.CHEMICAL_REACTOR_ITEM.get(), DEFAULT_WIDTH, 54);
+                EmfBlocks.CHEMICAL_REACTOR_ITEM.get(), DEFAULT_WIDTH, 64);
     }
 
     @Override
@@ -27,7 +27,7 @@ public class ReactingRecipeCategory extends AbstractSolenoidRecipeCategory<React
                 .addIngredients(mezz.jei.api.constants.VanillaTypes.ITEM_STACK, 
                         recipe.ingredient().items().map(net.minecraft.world.item.ItemStack::new).toList());
 
-        builder.addOutputSlot(66, 9)
+        builder.addOutputSlot(66, 6)
                 .setOutputSlotBackground()
                 .addIngredients(mezz.jei.api.constants.VanillaTypes.ITEM_STACK, java.util.List.of(recipe.result().create()));
     }
@@ -36,8 +36,8 @@ public class ReactingRecipeCategory extends AbstractSolenoidRecipeCategory<React
     public void draw(ReactingRecipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphicsExtractor guiGraphics, double mouseX, double mouseY) {
         this.arrow.draw(guiGraphics, 30, 11);
         if (recipe.inputCount() > 1) {
-            guiGraphics.text(Minecraft.getInstance().font, "x" + recipe.inputCount(), 4, 28, TEXT_COLOR, false);
+            guiGraphics.text(Minecraft.getInstance().font, "x" + recipe.inputCount(), 4, 29, TEXT_COLOR, false);
         }
-        drawStats(guiGraphics, recipe.energy(), recipe.time(), 4, 34, 44);
+        drawStats(guiGraphics, recipe.energy(), recipe.time(), 4, 41, 51);
     }
 }
