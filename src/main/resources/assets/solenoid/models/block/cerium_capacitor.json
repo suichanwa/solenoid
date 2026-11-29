@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "particle": "solenoid:block/cerium_capacitor_side",
+    "top": "solenoid:block/cerium_capacitor_top",
+    "front": "solenoid:block/cerium_capacitor_front",
+    "side": "solenoid:block/cerium_capacitor_side"
+  }
+}

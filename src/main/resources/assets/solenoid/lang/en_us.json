@@ -2,6 +2,7 @@
   "itemGroup.solenoid": "Solenoid",
 
   "block.solenoid.capacitor": "Electromagnetic Capacitor",
+  "block.solenoid.cerium_capacitor": "Cerium-Doped Capacitor",
   "block.solenoid.centrifuge": "Electromagnetic Centrifuge",
   "block.solenoid.chemical_reactor": "Electromagnetic Chemical Reactor",
   "block.solenoid.copper_cable": "Copper Cable",

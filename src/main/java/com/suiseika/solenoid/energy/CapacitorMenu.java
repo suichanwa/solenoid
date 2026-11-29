@@ -92,7 +92,10 @@ public class CapacitorMenu extends AbstractContainerMenu implements ISidedMachin
 
     @Override
     public boolean stillValid(Player player) {
-        return stillValid(ContainerLevelAccess.create(blockEntity.getLevel(), blockEntity.getBlockPos()), player, EmfBlocks.CAPACITOR.get());
+        return stillValid(
+                ContainerLevelAccess.create(blockEntity.getLevel(), blockEntity.getBlockPos()),
+                player,
+                blockEntity.getBlockState().getBlock());
     }
 
     public CapacitorBlockEntity getBlockEntity() {

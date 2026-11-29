@@ -1,5 +1,8 @@
 {
   "values": [
-    "solenoid:magnetite_ingot"
+    "solenoid:magnetite_ingot",
+    "solenoid:cerium_ingot",
+    "solenoid:neodymium_ingot",
+    "solenoid:thorium_ingot"
   ]
 }

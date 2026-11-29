@@ -54,6 +54,10 @@ public class CapacitorBlock extends BaseEntityBlock {
         return RenderShape.MODEL;
     }
 
+    protected BlockEntityType<? extends CapacitorBlockEntity> getBlockEntityType() {
+        return EmfBlocks.CAPACITOR_BE.get();
+    }
+
     @Nullable
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
@@ -76,7 +80,7 @@ public class CapacitorBlock extends BaseEntityBlock {
         if (level.isClientSide()) {
             return null;
         }
-        return createTickerHelper(type, EmfBlocks.CAPACITOR_BE.get(), AbstractEmfBlockEntity::serverTick);
+        return createTickerHelper(type, getBlockEntityType(), AbstractEmfBlockEntity::serverTick);
     }
 
     @Override

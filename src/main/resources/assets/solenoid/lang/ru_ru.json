@@ -2,6 +2,7 @@
   "itemGroup.solenoid": "Solenoid",
 
   "block.solenoid.capacitor": "Электромагнитный Конденсатор",
+  "block.solenoid.cerium_capacitor": "Цериевый Конденсатор",
   "block.solenoid.centrifuge": "Электромагнитная Центрифуга",
   "block.solenoid.chemical_reactor": "Электромагнитный Химический Реактор",
   "block.solenoid.copper_cable": "Медный Кабель",

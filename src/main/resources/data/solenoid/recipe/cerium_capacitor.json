@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "MCM",
+    "CXC",
+    "MCM"
+  ],
+  "key": {
+    "X": "solenoid:capacitor",
+    "C": "solenoid:cerium_ingot",
+    "M": "solenoid:magnetite_ingot"
+  },
+  "result": {
+    "id": "solenoid:cerium_capacitor",
+    "count": 1
+  }
+}

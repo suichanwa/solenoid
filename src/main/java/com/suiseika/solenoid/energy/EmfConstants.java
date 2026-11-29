@@ -56,6 +56,14 @@ public final class EmfConstants {
     /** Max EMF the Capacitor moves (in or out) per server tick, shared across all faces. */
     public static final int CAPACITOR_TRANSFER = 500;
 
+    // ---- Cerium-Doped Capacitor (Tier 2) ----
+
+    /** Total EMF the Cerium-Doped Capacitor can store (5x base Capacitor). */
+    public static final int CERIUM_CAPACITOR_CAPACITY = 500_000;
+
+    /** Max EMF the Cerium-Doped Capacitor moves (in or out) per server tick (4x base Capacitor). */
+    public static final int CERIUM_CAPACITOR_TRANSFER = 2_000;
+
     // ---- Recharger ----
 
     /** Total EMF the Recharger buffers. */

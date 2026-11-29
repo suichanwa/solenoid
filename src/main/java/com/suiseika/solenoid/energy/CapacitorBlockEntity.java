@@ -22,19 +22,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Large EMF storage block with configurable sided I/O. Receives EMF into a
- * {@link EmfConstants#CAPACITOR_CAPACITY} buffer based on configured side modes (INPUT, OUTPUT, BOTH, DISABLED),
- * and each tick pushes up to {@link EmfConstants#CAPACITOR_TRANSFER} EMF (shared fairly across all output sides)
- * into adjacent Forge-Energy consumers.
+ * Large EMF storage block with configurable sided I/O. Receives EMF into a buffered energy pool
+ * based on configured side modes (INPUT, OUTPUT, BOTH, DISABLED), and each tick pushes up to its
+ * transfer limit (shared fairly across all output sides) into adjacent Forge-Energy consumers.
  */
 public class CapacitorBlockEntity extends AbstractEmfBlockEntity implements MenuProvider {
-    private final SimpleEnergyHandler handler = new SimpleEnergyHandler(
-            EmfConstants.CAPACITOR_CAPACITY, EmfConstants.CAPACITOR_TRANSFER, EmfConstants.CAPACITOR_TRANSFER) {
-        @Override
-        protected void onEnergyChanged(int previousAmount) {
-            setChanged();
-        }
-    };
+    private final int maxTransfer;
+    private final Component displayName;
+    private final SimpleEnergyHandler handler;
 
     private final EnergyHandler[] sidedHandlers = new EnergyHandler[6];
 
@@ -74,7 +69,23 @@ public class CapacitorBlockEntity extends AbstractEmfBlockEntity implements Menu
     };
 
     public CapacitorBlockEntity(BlockPos pos, BlockState state) {
-        super(EmfBlocks.CAPACITOR_BE.get(), pos, state);
+        this(EmfBlocks.CAPACITOR_BE.get(), pos, state,
+                EmfConstants.CAPACITOR_CAPACITY, EmfConstants.CAPACITOR_TRANSFER,
+                Component.translatable("container.solenoid.capacitor"));
+    }
+
+    protected CapacitorBlockEntity(net.minecraft.world.level.block.entity.BlockEntityType<?> type,
+                                   BlockPos pos, BlockState state,
+                                   int capacity, int maxTransfer, Component displayName) {
+        super(type, pos, state);
+        this.maxTransfer = maxTransfer;
+        this.displayName = displayName;
+        this.handler = new SimpleEnergyHandler(capacity, maxTransfer, maxTransfer) {
+            @Override
+            protected void onEnergyChanged(int previousAmount) {
+                setChanged();
+            }
+        };
         for (int i = 0; i < 6; i++) {
             sideModes[i] = MachineSideMode.BOTH;
             final int index = i;
@@ -97,7 +108,7 @@ public class CapacitorBlockEntity extends AbstractEmfBlockEntity implements Menu
 
     @Override
     public Component getDisplayName() {
-        return Component.translatable("container.solenoid.capacitor");
+        return displayName;
     }
 
     @Nullable
@@ -159,7 +170,7 @@ public class CapacitorBlockEntity extends AbstractEmfBlockEntity implements Menu
             return;
         }
 
-        int budget = EmfConstants.CAPACITOR_TRANSFER;
+        int budget = this.maxTransfer;
         int remaining = targets.size();
         for (EnergyHandler target : targets) {
             if (budget <= 0) {

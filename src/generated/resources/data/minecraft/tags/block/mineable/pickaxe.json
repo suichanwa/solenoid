@@ -4,6 +4,8 @@
     "solenoid:deepslate_magnetite_ore",
     "solenoid:monazite_ore",
     "solenoid:deepslate_monazite_ore",
+    "solenoid:capacitor",
+    "solenoid:cerium_capacitor",
     "solenoid:mob_magnet",
     "solenoid:magnetic_crane",
     "solenoid:vacuum_tube"

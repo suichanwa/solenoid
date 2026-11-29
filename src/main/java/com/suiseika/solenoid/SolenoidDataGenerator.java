@@ -118,7 +118,7 @@ public class SolenoidDataGenerator {
             });
 
             // Block Items (3D block in hand)
-            List.of("crusher", "separator", "induction_furnace", "capacitor", "chemical_reactor", "digester", "centrifuge", "thorium_rtg", "recharger", "mob_magnet", "magnetic_crane").forEach(id -> {
+            List.of("crusher", "separator", "induction_furnace", "capacitor", "cerium_capacitor", "chemical_reactor", "digester", "centrifuge", "thorium_rtg", "recharger", "mob_magnet", "magnetic_crane").forEach(id -> {
                 com.google.gson.JsonObject json = new com.google.gson.JsonObject();
                 com.google.gson.JsonObject model = new com.google.gson.JsonObject();
                 model.addProperty("type", "minecraft:model");
@@ -203,6 +203,7 @@ public class SolenoidDataGenerator {
             addBlock(EmfBlocks.SEPARATOR, "Electromagnetic Separator");
             addBlock(EmfBlocks.INDUCTION_FURNACE, "Induction Furnace");
             addBlock(EmfBlocks.CAPACITOR, "Electromagnetic Capacitor");
+            addBlock(EmfBlocks.CERIUM_CAPACITOR, "Cerium-Doped Capacitor");
             addBlock(EmfBlocks.CHEMICAL_REACTOR, "Electromagnetic Chemical Reactor");
             addBlock(EmfBlocks.DIGESTER, "Electromagnetic Digester");
             addBlock(EmfBlocks.CENTRIFUGE, "Electromagnetic Centrifuge");
@@ -250,6 +251,8 @@ public class SolenoidDataGenerator {
             
             add("tooltip.solenoid.capacitor", "Stores EMF and powers adjacent machines");
             add("tooltip.solenoid.capacitor.capacity", "Capacity: 100,000 EMF");
+            add("tooltip.solenoid.cerium_capacitor", "Tier 2 EMF storage; moves up to 2,000 EMF/t.");
+            add("tooltip.solenoid.cerium_capacitor.capacity", "Capacity: 500,000 EMF");
             add("tooltip.solenoid.magnet_charm.state", "State: %s");
             add("tooltip.solenoid.force_field.state", "Shield: %s");
             add("message.solenoid.force_field.toggle", "Force field: %s");
@@ -263,6 +266,7 @@ public class SolenoidDataGenerator {
             add("container.solenoid.separator", "Separator");
             add("container.solenoid.induction_furnace", "Induction Furnace");
             add("container.solenoid.capacitor", "Capacitor");
+            add("container.solenoid.cerium_capacitor", "Cerium-Doped Capacitor");
             add("container.solenoid.chemical_reactor", "Chemical Reactor");
             add("container.solenoid.digester", "Digester");
             add("container.solenoid.centrifuge", "Centrifuge");
@@ -367,6 +371,7 @@ public class SolenoidDataGenerator {
             dropSelf(EmfBlocks.SEPARATOR.get());
             dropSelf(EmfBlocks.INDUCTION_FURNACE.get());
             dropSelf(EmfBlocks.CAPACITOR.get());
+            dropSelf(EmfBlocks.CERIUM_CAPACITOR.get());
             dropSelf(EmfBlocks.CHEMICAL_REACTOR.get());
             dropSelf(EmfBlocks.DIGESTER.get());
             dropSelf(EmfBlocks.CENTRIFUGE.get());
@@ -412,7 +417,7 @@ public class SolenoidDataGenerator {
             var monOre = MagnetiteBlocks.MONAZITE_ORE.get();
             var deepMonOre = MagnetiteBlocks.DEEPSLATE_MONAZITE_ORE.get();
 
-            tag(BlockTags.MINEABLE_WITH_PICKAXE).add(magOre, deepOre, monOre, deepMonOre, EmfBlocks.MOB_MAGNET.get(), EmfBlocks.MAGNETIC_CRANE.get(), EmfBlocks.VACUUM_TUBE.get());
+            tag(BlockTags.MINEABLE_WITH_PICKAXE).add(magOre, deepOre, monOre, deepMonOre, EmfBlocks.CAPACITOR.get(), EmfBlocks.CERIUM_CAPACITOR.get(), EmfBlocks.MOB_MAGNET.get(), EmfBlocks.MAGNETIC_CRANE.get(), EmfBlocks.VACUUM_TUBE.get());
             tag(BlockTags.NEEDS_STONE_TOOL).add(magOre, deepOre, monOre, deepMonOre, EmfBlocks.MOB_MAGNET.get(), EmfBlocks.MAGNETIC_CRANE.get(), EmfBlocks.VACUUM_TUBE.get());
 
             tag(Tags.Blocks.ORES).add(magOre, deepOre, monOre, deepMonOre);
@@ -436,6 +441,7 @@ public class SolenoidDataGenerator {
                     EmfBlocks.SEPARATOR.get(),
                     EmfBlocks.INDUCTION_FURNACE.get(),
                     EmfBlocks.CAPACITOR.get(),
+                    EmfBlocks.CERIUM_CAPACITOR.get(),
                     EmfBlocks.HAND_CRANK_GENERATOR.get(),
                     EmfBlocks.CHEMICAL_REACTOR.get(),
                     EmfBlocks.DIGESTER.get(),
@@ -464,6 +470,9 @@ public class SolenoidDataGenerator {
             var deepMonOreItem = MagnetiteBlocks.DEEPSLATE_MONAZITE_ORE_ITEM.get();
             var raw = MagnetiteItems.RAW_MAGNETITE.get();
             var ingot = MagnetiteItems.MAGNETITE_INGOT.get();
+            var ceriumIngot = MagnetiteItems.CERIUM_INGOT.get();
+            var neodymiumIngot = MagnetiteItems.NEODYMIUM_INGOT.get();
+            var thoriumIngot = MagnetiteItems.THORIUM_INGOT.get();
 
             tag(Tags.Items.ORES).add(magOreItem, deepOreItem, monOreItem, deepMonOreItem);
             tag(ctag("ores/magnetite")).add(magOreItem, deepOreItem);
@@ -472,8 +481,11 @@ public class SolenoidDataGenerator {
             tag(Tags.Items.RAW_MATERIALS).add(raw);
             tag(ctag("raw_materials/magnetite")).add(raw);
 
-            tag(Tags.Items.INGOTS).add(ingot);
+            tag(Tags.Items.INGOTS).add(ingot, ceriumIngot, neodymiumIngot, thoriumIngot);
             tag(ctag("ingots/magnetite")).add(ingot);
+            tag(ctag("ingots/cerium")).add(ceriumIngot);
+            tag(ctag("ingots/neodymium")).add(neodymiumIngot);
+            tag(ctag("ingots/thorium")).add(thoriumIngot);
 
             for (ProcessedOre ore : ProcessedOre.values()) {
                 for (ProcessedForm form : ProcessedForm.values()) {

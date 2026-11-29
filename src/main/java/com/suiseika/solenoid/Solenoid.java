@@ -93,6 +93,7 @@ public class Solenoid {
                 output.accept(EmfBlocks.SEPARATOR_ITEM);
                 output.accept(EmfBlocks.INDUCTION_FURNACE_ITEM);
                 output.accept(EmfBlocks.CAPACITOR_ITEM);
+                output.accept(EmfBlocks.CERIUM_CAPACITOR_ITEM);
                 output.accept(EmfBlocks.CHEMICAL_REACTOR_ITEM);
                 output.accept(EmfBlocks.DIGESTER_ITEM);
                 output.accept(EmfBlocks.CENTRIFUGE_ITEM);

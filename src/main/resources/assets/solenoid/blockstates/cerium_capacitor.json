@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "solenoid:block/cerium_capacitor" },
+    "facing=south": { "model": "solenoid:block/cerium_capacitor", "y": 180 },
+    "facing=east": { "model": "solenoid:block/cerium_capacitor", "y": 90 },
+    "facing=west": { "model": "solenoid:block/cerium_capacitor", "y": 270 }
+  }
+}

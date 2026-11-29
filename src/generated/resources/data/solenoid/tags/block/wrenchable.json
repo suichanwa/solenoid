@@ -4,6 +4,7 @@
     "solenoid:separator",
     "solenoid:induction_furnace",
     "solenoid:capacitor",
+    "solenoid:cerium_capacitor",
     "solenoid:hand_crank_generator",
     "solenoid:chemical_reactor",
     "solenoid:digester",
