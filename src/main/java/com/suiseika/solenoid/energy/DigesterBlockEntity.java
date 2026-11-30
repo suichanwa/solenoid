@@ -3,10 +3,10 @@ package com.suiseika.solenoid.energy;
 import com.suiseika.solenoid.recipe.DigestingRecipe;
 import com.suiseika.solenoid.recipe.SeparationOutput;
 import com.suiseika.solenoid.recipe.SolenoidRecipes;
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -17,10 +17,8 @@ import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.transfer.energy.EnergyHandler;
-import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
-import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import org.jetbrains.annotations.Nullable;
+import team.reborn.energy.api.EnergyStorage;
 
 import java.util.Optional;
 
@@ -28,36 +26,18 @@ import java.util.Optional;
  * Digester: cracks the concentrate with a lye reagent. Slot 0 input, slot 1 reagent, slots 2-4
  * outputs. Consumes 1 input + 1 reagent per completed op.
  */
-public class DigesterBlockEntity extends AbstractEmfBlockEntity implements MenuProvider {
+public class DigesterBlockEntity extends AbstractEmfBlockEntity implements ExtendedMenuProvider<BlockPos> {
     private static final int INPUT = 0;
     private static final int REAGENT = 1;
     private static final int OUT_FIRST = 2;
     private static final int OUT_LAST = 4;
 
-    private static class DigesterItemHandler extends ItemStacksResourceHandler {
-        private final DigesterBlockEntity be;
-
-        DigesterItemHandler(DigesterBlockEntity be) {
-            super(5);
-            this.be = be;
-        }
-
+    private final SolenoidItemHandler itemHandler = new SolenoidItemHandler(5) {
         @Override
-        protected void onContentsChanged(int slot, ItemStack stack) {
-            be.setChanged();
+        protected void onContentsChanged() {
+            DigesterBlockEntity.this.setChanged();
         }
-
-        ItemStack getStack(int slot) {
-            return this.stacks.get(slot);
-        }
-
-        void setStack(int slot, ItemStack stack) {
-            this.stacks.set(slot, stack);
-            onContentsChanged(slot, stack);
-        }
-    }
-
-    private final DigesterItemHandler itemHandler = new DigesterItemHandler(this);
+    };
 
     private final SimpleEnergyHandler energyHandler = new SimpleEnergyHandler(50_000, 1_000, 0) {
         @Override
@@ -135,12 +115,12 @@ public class DigesterBlockEntity extends AbstractEmfBlockEntity implements MenuP
     }
 
     @Override
-    public ItemStacksResourceHandler getItemHandler() {
+    public SolenoidItemHandler getItemHandler() {
         return itemHandler;
     }
 
     @Override
-    public @Nullable EnergyHandler getEnergyHandler(@Nullable Direction side) {
+    public @Nullable EnergyStorage getEnergyHandler(@Nullable Direction side) {
         return energyHandler;
     }
 

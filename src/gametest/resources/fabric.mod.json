@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "solenoid-gametest",
+  "version": "0.14-fabric",
+  "name": "Solenoid GameTests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "com.suiseika.solenoid.gametest.SolenoidGameTests"
+    ]
+  },
+  "depends": {
+    "solenoid": "*"
+  }
+}

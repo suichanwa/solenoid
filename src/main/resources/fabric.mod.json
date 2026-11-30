@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "solenoid",
+  "version": "${version}",
+  "name": "Solenoid",
+  "description": "A tech mod about magnets and electromagnetism.",
+  "authors": [
+    "suiseika"
+  ],
+  "license": "All Rights Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.suiseika.solenoid.Solenoid"
+    ],
+    "client": [
+      "com.suiseika.solenoid.SolenoidClient"
+    ],
+    "jei_mod_plugin": [
+      "com.suiseika.solenoid.jei.SolenoidJeiPlugin"
+    ],
+    "fabric-datagen": [
+      "com.suiseika.solenoid.SolenoidDataGenerator"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.0",
+    "minecraft": "~26.1.2",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

@@ -1,170 +1,143 @@
 package com.suiseika.solenoid;
 
-import org.slf4j.Logger;
-
-import com.mojang.logging.LogUtils;
 import com.suiseika.solenoid.energy.EmfBlocks;
-
+import com.suiseika.solenoid.recipe.SolenoidRecipes;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
+import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
+import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.CreativeModeTab;
-import net.minecraft.world.item.CreativeModeTabs;
-import net.minecraft.world.level.block.Blocks;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.config.ModConfig;
-import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.server.ServerStartingEvent;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraft.world.level.levelgen.GenerationStep;
+import net.minecraft.world.level.levelgen.placement.PlacedFeature;
+import org.slf4j.Logger;
+import com.mojang.logging.LogUtils;
 
-import com.suiseika.solenoid.recipe.SolenoidRecipes;
-
-// The value here should match an entry in the META-INF/neoforge.mods.toml file
-@Mod(Solenoid.MODID)
-public class Solenoid {
-    // Define mod id in a common place for everything to reference
+public class Solenoid implements ModInitializer {
     public static final String MODID = "solenoid";
-    // Directly reference a slf4j logger
     public static final Logger LOGGER = LogUtils.getLogger();
-    // Create a Deferred Register to hold CreativeModeTabs which will all be registered under the "solenoid" namespace
-    public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
 
-    // Creates a creative tab with the id "solenoid:solenoid_tab" for magnetite items
-    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> SOLENOID_TAB = CREATIVE_MODE_TABS.register("solenoid_tab", () -> CreativeModeTab.builder()
-            .title(Component.translatable("itemGroup.solenoid")) // The language key for the title of your CreativeModeTab
-            .withTabsBefore(CreativeModeTabs.COMBAT)
-            .icon(() -> MagnetiteItems.MAGNETITE_INGOT.toStack())
-            .displayItems((parameters, output) -> {
-                // Magnetite ores
-                output.accept(MagnetiteBlocks.MAGNETITE_ORE_ITEM);
-                output.accept(MagnetiteBlocks.DEEPSLATE_MAGNETITE_ORE_ITEM);
-                output.accept(MagnetiteBlocks.MONAZITE_ORE_ITEM);
-                output.accept(MagnetiteBlocks.DEEPSLATE_MONAZITE_ORE_ITEM);
-                // Components
-                output.accept(MagnetiteItems.RAW_MAGNETITE);
-                output.accept(MagnetiteItems.RAW_MONAZITE);
-                // Monazite processing line intermediates
-                output.accept(MagnetiteItems.CRUSHED_MONAZITE);
-                output.accept(MagnetiteItems.MONAZITE_CONCENTRATE);
-                output.accept(MagnetiteItems.RARE_EARTH_CAKE);
-                output.accept(MagnetiteItems.THORIUM_SLUDGE);
-                output.accept(MagnetiteItems.PHOSPHATE);
-                output.accept(MagnetiteItems.SAWDUST);
-                output.accept(MagnetiteItems.LYE);
-                output.accept(MagnetiteItems.MAGNETITE_INGOT);
-                output.accept(MagnetiteItems.CERIUM_INGOT);
-                output.accept(MagnetiteItems.NEODYMIUM_INGOT);
-                output.accept(MagnetiteItems.THORIUM_INGOT);
-                output.accept(MagnetiteItems.CERIUM_DUST);
-                output.accept(MagnetiteItems.NEODYMIUM_DUST);
-                output.accept(MagnetiteItems.THORIUM_DUST);
-                output.accept(MagnetiteItems.THORIUM_PELLET);
-                output.accept(MagnetiteItems.COPPER_CERIUM_BATTERY);
+    public static CreativeModeTab SOLENOID_TAB;
 
-                // Ore processing items (crushed / concentrate / slag, all per-ore)
-                for (ProcessedForm form : ProcessedForm.values()) {
-                    for (ProcessedOre ore : ProcessedOre.values()) {
-                        output.accept(OreProcessingItems.getItem(ore, form));
-                    }
-                }
+    @Override
+    public void onInitialize() {
+        Config.load();
 
-                // Components
-                output.accept(MagnetiteItems.MAGNET);
-                output.accept(MagnetiteItems.COPPER_COIL);
-                output.accept(MagnetiteItems.GRINDING_GEAR);
-                output.accept(MagnetometerItems.MAGNETOMETER);
-                output.accept(MagnetiteItems.WRENCH);
-                output.accept(MagnetiteItems.MULTIMETER);
-                output.accept(MagnetiteItems.SCREEN);
-                output.accept(MagnetiteItems.INDUCTION_SURVEYOR);
-                output.accept(MagnetiteItems.MACHINE_FRAME);
-                output.accept(MagnetiteItems.SCREW);
-                output.accept(MagnetiteItems.MAGNET_CHARM);
-                output.accept(MagnetiteItems.REPULSOR);
-                output.accept(MagnetiteItems.FORCE_FIELD_GENERATOR);
-                // EMF energy blocks
-                output.accept(EmfBlocks.HAND_CRANK_GENERATOR_ITEM);
-                output.accept(EmfBlocks.CRUSHER_ITEM);
-                output.accept(EmfBlocks.SEPARATOR_ITEM);
-                output.accept(EmfBlocks.INDUCTION_FURNACE_ITEM);
-                output.accept(EmfBlocks.CAPACITOR_ITEM);
-                output.accept(EmfBlocks.CERIUM_CAPACITOR_ITEM);
-                output.accept(EmfBlocks.CHEMICAL_REACTOR_ITEM);
-                output.accept(EmfBlocks.DIGESTER_ITEM);
-                output.accept(EmfBlocks.CENTRIFUGE_ITEM);
-                output.accept(EmfBlocks.THORIUM_RTG_ITEM);
-                output.accept(EmfBlocks.RECHARGER_ITEM);
-                output.accept(EmfBlocks.MOB_MAGNET_ITEM);
-                output.accept(EmfBlocks.MAGNETIC_CRANE_ITEM);
-                output.accept(EmfBlocks.VACUUM_TUBE_ITEM);
-                output.accept(EmfBlocks.EMF_SOURCE_ITEM);
-                output.accept(EmfBlocks.COPPER_CABLE_ITEM);
-                output.accept(EmfBlocks.EMF_SINK_ITEM);
-            }).build());
+        SolenoidDataComponents.register();
+        MagnetiteBlocks.register();
+        MagnetiteItems.register();
+        OreProcessingItems.register();
+        MagnetometerItems.register();
+        EmfBlocks.register();
+        SolenoidMenus.register();
+        SolenoidRecipes.register();
 
-    // The constructor for the mod class is the first code that is run when your mod is loaded.
-    // FML will recognize some parameter types like IEventBus or ModContainer and pass them in automatically.
-    public Solenoid(IEventBus modEventBus, ModContainer modContainer) {
-        // Register the commonSetup method for modloading
-        modEventBus.addListener(this::commonSetup);
+        SOLENOID_TAB = Registry.register(
+                BuiltInRegistries.CREATIVE_MODE_TAB,
+                SolenoidRegistry.id("solenoid_tab"),
+                FabricCreativeModeTab.builder()
+                        .title(Component.translatable("itemGroup.solenoid"))
+                        .icon(MagnetiteItems.MAGNETITE_INGOT::toStack)
+                        .displayItems((parameters, output) -> {
+                            output.accept(MagnetiteBlocks.MAGNETITE_ORE_ITEM);
+                            output.accept(MagnetiteBlocks.DEEPSLATE_MAGNETITE_ORE_ITEM);
+                            output.accept(MagnetiteBlocks.MONAZITE_ORE_ITEM);
+                            output.accept(MagnetiteBlocks.DEEPSLATE_MONAZITE_ORE_ITEM);
 
-        // Register the Deferred Registers to the mod event bus
-        CREATIVE_MODE_TABS.register(modEventBus);
+                            output.accept(MagnetiteItems.RAW_MAGNETITE);
+                            output.accept(MagnetiteItems.RAW_MONAZITE);
+                            output.accept(MagnetiteItems.CRUSHED_MONAZITE);
+                            output.accept(MagnetiteItems.MONAZITE_CONCENTRATE);
+                            output.accept(MagnetiteItems.RARE_EARTH_CAKE);
+                            output.accept(MagnetiteItems.THORIUM_SLUDGE);
+                            output.accept(MagnetiteItems.PHOSPHATE);
+                            output.accept(MagnetiteItems.SAWDUST);
+                            output.accept(MagnetiteItems.LYE);
+                            output.accept(MagnetiteItems.MAGNETITE_INGOT);
+                            output.accept(MagnetiteItems.CERIUM_INGOT);
+                            output.accept(MagnetiteItems.NEODYMIUM_INGOT);
+                            output.accept(MagnetiteItems.THORIUM_INGOT);
+                            output.accept(MagnetiteItems.CERIUM_DUST);
+                            output.accept(MagnetiteItems.NEODYMIUM_DUST);
+                            output.accept(MagnetiteItems.THORIUM_DUST);
+                            output.accept(MagnetiteItems.THORIUM_PELLET);
+                            output.accept(MagnetiteItems.COPPER_CERIUM_BATTERY);
 
-        // Register magnetite deferred registers
-        MagnetiteBlocks.BLOCKS.register(modEventBus);
-        MagnetiteBlocks.ITEMS.register(modEventBus);
-        MagnetiteItems.ITEMS.register(modEventBus);
-        OreProcessingItems.ITEMS.register(modEventBus);
-        SolenoidMenus.MENUS.register(modEventBus);
+                            for (ProcessedForm form : ProcessedForm.values()) {
+                                for (ProcessedOre ore : ProcessedOre.values()) {
+                                    output.accept(OreProcessingItems.getItem(ore, form));
+                                }
+                            }
 
-        // Powered handheld items (Magnetometer) + their stack data components
-        SolenoidDataComponents.COMPONENTS.register(modEventBus);
-        MagnetometerItems.ITEMS.register(modEventBus);
-        modEventBus.addListener(MagnetometerItem::registerCapabilities);
-        modEventBus.addListener(InductionSurveyorItem::registerCapabilities);
-        modEventBus.addListener(MagnetCharmItem::registerCapabilities);
-        modEventBus.addListener(RepulsorItem::registerCapabilities);
-        modEventBus.addListener(ForceFieldGeneratorItem::registerCapabilities);
+                            output.accept(MagnetiteItems.MAGNET);
+                            output.accept(MagnetiteItems.COPPER_COIL);
+                            output.accept(MagnetiteItems.GRINDING_GEAR);
+                            output.accept(MagnetometerItems.MAGNETOMETER);
+                            output.accept(MagnetiteItems.WRENCH);
+                            output.accept(MagnetiteItems.MULTIMETER);
+                            output.accept(MagnetiteItems.SCREEN);
+                            output.accept(MagnetiteItems.INDUCTION_SURVEYOR);
+                            output.accept(MagnetiteItems.MACHINE_FRAME);
+                            output.accept(MagnetiteItems.SCREW);
+                            output.accept(MagnetiteItems.MAGNET_CHARM);
+                            output.accept(MagnetiteItems.REPULSOR);
+                            output.accept(MagnetiteItems.FORCE_FIELD_GENERATOR);
 
-        // Register recipes
-        SolenoidRecipes.RECIPE_TYPES.register(modEventBus);
-        SolenoidRecipes.RECIPE_SERIALIZERS.register(modEventBus);
+                            output.accept(EmfBlocks.HAND_CRANK_GENERATOR_ITEM);
+                            output.accept(EmfBlocks.CRUSHER_ITEM);
+                            output.accept(EmfBlocks.SEPARATOR_ITEM);
+                            output.accept(EmfBlocks.INDUCTION_FURNACE_ITEM);
+                            output.accept(EmfBlocks.CAPACITOR_ITEM);
+                            output.accept(EmfBlocks.CERIUM_CAPACITOR_ITEM);
+                            output.accept(EmfBlocks.CHEMICAL_REACTOR_ITEM);
+                            output.accept(EmfBlocks.DIGESTER_ITEM);
+                            output.accept(EmfBlocks.CENTRIFUGE_ITEM);
+                            output.accept(EmfBlocks.THORIUM_RTG_ITEM);
+                            output.accept(EmfBlocks.RECHARGER_ITEM);
+                            output.accept(EmfBlocks.MOB_MAGNET_ITEM);
+                            output.accept(EmfBlocks.MAGNETIC_CRANE_ITEM);
+                            output.accept(EmfBlocks.VACUUM_TUBE_ITEM);
+                            output.accept(EmfBlocks.EMF_SOURCE_ITEM);
+                            output.accept(EmfBlocks.COPPER_CABLE_ITEM);
+                            output.accept(EmfBlocks.EMF_SINK_ITEM);
+                        }).build());
 
-        // Register EMF energy blocks, block entities, items, and the energy capability
-        EmfBlocks.register(modEventBus);
-        modEventBus.addListener(EmfBlocks::registerCapabilities);
-        modEventBus.addListener(SolenoidDataGenerator::gatherData);
+        // Energy & item lookups (blocks + powered items)
+        EmfBlocks.registerCapabilities();
+        MagnetometerItem.registerCapabilities();
+        InductionSurveyorItem.registerCapabilities();
+        MagnetCharmItem.registerCapabilities();
+        RepulsorItem.registerCapabilities();
+        ForceFieldGeneratorItem.registerCapabilities();
 
-        // Register ourselves for server and other game events we are interested in.
-        NeoForge.EVENT_BUS.register(this);
+        // Combat/damage protection events for Force Field Generator & Repulsor
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
+            if (!ForceFieldGeneratorItem.onAllowDamage(entity, source, amount)) {
+                return false;
+            }
+            return RepulsorItem.onAllowDamage(entity, source, amount);
+        });
 
-        // Register our mod's ModConfigSpec so that FML can create and load the config file for us
-        modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
+        // Worldgen biome injections (replaces NeoForge biome_modifier JSONs)
+        registerOreGeneration("magnetite_ore");
+        registerOreGeneration("monazite_ore");
+
+        LOGGER.info("Solenoid Fabric initialized.");
     }
 
-    private void commonSetup(FMLCommonSetupEvent event) {
-        LOGGER.info("Solenoid mod initialized.");
-    }
-
-    @SubscribeEvent
-    public void onDatapackSync(net.neoforged.neoforge.event.OnDatapackSyncEvent event) {
-        event.sendRecipes(SolenoidRecipes.CRUSHING_TYPE.get());
-        event.sendRecipes(SolenoidRecipes.SEPARATING_TYPE.get());
-        event.sendRecipes(SolenoidRecipes.REACTING_TYPE.get());
-        event.sendRecipes(SolenoidRecipes.DIGESTING_TYPE.get());
-        event.sendRecipes(SolenoidRecipes.CENTRIFUGING_TYPE.get());
-    }
-
-    // You can use SubscribeEvent and let the Event Bus discover methods to call
-    @SubscribeEvent
-    public void onServerStarting(ServerStartingEvent event) {
-        // Do something when the server starts
-        LOGGER.info("HELLO from server starting");
+    private static void registerOreGeneration(String featureName) {
+        ResourceKey<PlacedFeature> placedKey = ResourceKey.create(
+                Registries.PLACED_FEATURE,
+                Identifier.fromNamespaceAndPath(MODID, featureName));
+        BiomeModifications.addFeature(
+                BiomeSelectors.foundInOverworld(),
+                GenerationStep.Decoration.UNDERGROUND_ORES,
+                placedKey);
     }
 }

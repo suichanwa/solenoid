@@ -8,10 +8,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.transfer.energy.EnergyHandler;
-import net.neoforged.neoforge.transfer.energy.EnergyHandlerUtil;
-import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 import org.jetbrains.annotations.Nullable;
+import team.reborn.energy.api.EnergyStorage;
 
 /**
  * EMF Sink. Receives up to {@link EmfConstants#SINK_INPUT} EMF/tick into a
@@ -37,7 +35,7 @@ public class EmfSinkBlockEntity extends AbstractEmfBlockEntity {
     }
 
     @Override
-    public @Nullable EnergyHandler getEnergyHandler(@Nullable Direction side) {
+    public @Nullable EnergyStorage getEnergyHandler(@Nullable Direction side) {
         return handler;
     }
 

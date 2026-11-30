@@ -24,8 +24,8 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import org.jetbrains.annotations.Nullable;
+import team.reborn.energy.api.EnergyStorage;
 
 import java.util.EnumMap;
 import java.util.Map;
@@ -137,7 +137,7 @@ public class CopperCableBlock extends BaseEntityBlock implements SimpleWaterlogg
         
         // Connect to blocks with EMF capability
         if (level instanceof Level fullLevel) {
-            return fullLevel.getCapability(Capabilities.Energy.BLOCK, neighborPos, neighborState, null, dir.getOpposite()) != null;
+            return EnergyStorage.SIDED.find(fullLevel, neighborPos, neighborState, null, dir.getOpposite()) != null;
         }
         
         return false;

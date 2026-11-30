@@ -2,10 +2,10 @@ package com.suiseika.solenoid.energy;
 
 import com.suiseika.solenoid.recipe.ReactingRecipe;
 import com.suiseika.solenoid.recipe.SolenoidRecipes;
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -16,39 +16,19 @@ import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.transfer.energy.EnergyHandler;
-import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
-import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import org.jetbrains.annotations.Nullable;
+import team.reborn.energy.api.EnergyStorage;
 
 import java.util.Optional;
 
 /** Chemical Reactor: produces reagents (e.g. sawdust x4 -> lye). Slot 0 input, slot 1 output. */
-public class ChemicalReactorBlockEntity extends AbstractEmfBlockEntity implements MenuProvider {
-    private static class ReactorItemHandler extends ItemStacksResourceHandler {
-        private final ChemicalReactorBlockEntity be;
-
-        ReactorItemHandler(ChemicalReactorBlockEntity be) {
-            super(2);
-            this.be = be;
-        }
-
+public class ChemicalReactorBlockEntity extends AbstractEmfBlockEntity implements ExtendedMenuProvider<BlockPos> {
+    private final SolenoidItemHandler itemHandler = new SolenoidItemHandler(2) {
         @Override
-        protected void onContentsChanged(int slot, ItemStack stack) {
-            be.setChanged();
+        protected void onContentsChanged() {
+            ChemicalReactorBlockEntity.this.setChanged();
         }
-
-        ItemStack getStack(int slot) {
-            return this.stacks.get(slot);
-        }
-
-        void setStack(int slot, ItemStack stack) {
-            this.stacks.set(slot, stack);
-            onContentsChanged(slot, stack);
-        }
-    }
-
-    private final ReactorItemHandler itemHandler = new ReactorItemHandler(this);
+    };
 
     private final SimpleEnergyHandler energyHandler = new SimpleEnergyHandler(20_000, 1_000, 0) {
         @Override
@@ -126,12 +106,12 @@ public class ChemicalReactorBlockEntity extends AbstractEmfBlockEntity implement
     }
 
     @Override
-    public ItemStacksResourceHandler getItemHandler() {
+    public SolenoidItemHandler getItemHandler() {
         return itemHandler;
     }
 
     @Override
-    public @Nullable EnergyHandler getEnergyHandler(@Nullable Direction side) {
+    public @Nullable EnergyStorage getEnergyHandler(@Nullable Direction side) {
         return energyHandler;
     }
 

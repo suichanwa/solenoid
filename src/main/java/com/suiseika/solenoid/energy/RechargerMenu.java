@@ -1,7 +1,8 @@
 package com.suiseika.solenoid.energy;
 
 import com.suiseika.solenoid.SolenoidMenus;
-import net.minecraft.network.FriendlyByteBuf;
+import net.fabricmc.fabric.api.transfer.v1.context.ContainerItemContext;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -10,12 +11,10 @@ import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.transfer.access.ItemAccess;
-import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
+import team.reborn.energy.api.EnergyStorage;
 
 /**
- * Recharger menu: one charge slot (restricted to items that expose the {@code Energy.ITEM} capability)
+ * Recharger menu: one charge slot (restricted to items that expose {@link EnergyStorage#ITEM})
  * plus the player inventory. The block's EMF is synced through a {@link ContainerData} split across two
  * 16-bit slots and reassembled unsigned, exactly like the other machine menus.
  */
@@ -23,9 +22,9 @@ public class RechargerMenu extends AbstractContainerMenu {
     private final RechargerBlockEntity blockEntity;
     private final ContainerData data;
 
-    public RechargerMenu(int containerId, Inventory playerInventory, FriendlyByteBuf buffer) {
+    public RechargerMenu(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory,
-                (RechargerBlockEntity) playerInventory.player.level().getBlockEntity(buffer.readBlockPos()),
+                (RechargerBlockEntity) playerInventory.player.level().getBlockEntity(pos),
                 new SimpleContainerData(4));
     }
 
@@ -35,11 +34,11 @@ public class RechargerMenu extends AbstractContainerMenu {
         this.data = data;
 
         var handler = blockEntity.getItemHandler();
-        this.addSlot(new ResourceHandlerSlot(handler, handler::set, 0, 80, 35) {
+        this.addSlot(new Slot(handler, 0, 80, 35) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return !stack.isEmpty()
-                        && Capabilities.Energy.ITEM.getCapability(stack, ItemAccess.forStack(stack)) != null;
+                        && EnergyStorage.ITEM.find(stack, ContainerItemContext.withConstant(stack)) != null;
             }
         });
 

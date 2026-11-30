@@ -1,7 +1,7 @@
 package com.suiseika.solenoid.energy;
 
 import com.suiseika.solenoid.SolenoidMenus;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -20,9 +20,9 @@ public class CapacitorMenu extends AbstractContainerMenu implements ISidedMachin
     private final CapacitorBlockEntity blockEntity;
     private final ContainerData data;
 
-    public CapacitorMenu(int containerId, Inventory playerInventory, FriendlyByteBuf buffer) {
+    public CapacitorMenu(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory,
-                (CapacitorBlockEntity) playerInventory.player.level().getBlockEntity(buffer.readBlockPos()),
+                (CapacitorBlockEntity) playerInventory.player.level().getBlockEntity(pos),
                 new SimpleContainerData(11));
     }
 

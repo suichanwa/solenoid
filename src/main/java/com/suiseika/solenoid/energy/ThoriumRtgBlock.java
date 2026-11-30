@@ -62,7 +62,7 @@ public class ThoriumRtgBlock extends BaseEntityBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (!level.isClientSide()) {
             if (level.getBlockEntity(pos) instanceof ThoriumRtgBlockEntity rtg) {
-                player.openMenu(rtg, pos);
+                player.openMenu(rtg);
             }
         }
         return InteractionResult.SUCCESS;

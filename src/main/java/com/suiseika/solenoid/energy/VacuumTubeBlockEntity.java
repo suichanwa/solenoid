@@ -14,16 +14,15 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.energy.EnergyHandler;
-import net.neoforged.neoforge.transfer.energy.EnergyHandlerUtil;
-import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
-import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
-import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
+import net.fabricmc.fabric.api.transfer.v1.storage.base.InsertionOnlyStorage;
+import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
+import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 import org.jetbrains.annotations.Nullable;
+import team.reborn.energy.api.EnergyStorage;
 
 import java.util.ArrayDeque;
 import java.util.HashSet;
@@ -40,34 +39,11 @@ public class VacuumTubeBlockEntity extends AbstractEmfBlockEntity {
     public static final int ENERGY_CAPACITY = 2000;
     public static final int ENERGY_TRANSFER = 200;
 
-    public static class TubeItemHandler extends ItemStacksResourceHandler {
-        private final VacuumTubeBlockEntity be;
-
-        public TubeItemHandler(VacuumTubeBlockEntity be, int size) {
-            super(size);
-            this.be = be;
-        }
-
-        @Override
-        protected void onContentsChanged(int slot, ItemStack stack) {
-            be.setChanged();
-        }
-
-        public ItemStack getStack(int slot) {
-            return this.stacks.get(slot);
-        }
-
-        public void setStack(int slot, ItemStack stack) {
-            this.stacks.set(slot, stack);
-            onContentsChanged(slot, stack);
-        }
-    }
-
     /**
-     * Sided item capability handler allowing external blocks (machines with auto-eject, hoppers)
+     * Sided item storage handler allowing external blocks (machines with auto-eject, hoppers)
      * to push items directly into the vacuum tube, only if a valid destination container is reachable.
      */
-    public class TubeInputHandler implements ResourceHandler<ItemResource> {
+    public class TubeInputHandler implements InsertionOnlyStorage<ItemVariant> {
         private final Direction side;
 
         public TubeInputHandler(Direction side) {
@@ -75,33 +51,13 @@ public class VacuumTubeBlockEntity extends AbstractEmfBlockEntity {
         }
 
         @Override
-        public int size() {
-            return 1;
-        }
-
-        @Override
-        public ItemResource getResource(int slot) {
-            return ItemResource.EMPTY;
-        }
-
-        @Override
-        public long getAmountAsLong(int slot) {
-            return 0;
-        }
-
-        @Override
-        public long getCapacityAsLong(int slot, ItemResource resource) {
-            return 64;
-        }
-
-        @Override
-        public boolean isValid(int slot, ItemResource resource) {
+        public boolean supportsInsertion() {
             return !isDisconnected(side) && sideModes[side.ordinal()] != TubeMode.EXTRACT;
         }
 
         @Override
-        public int insert(int slot, ItemResource resource, int amount, TransactionContext transaction) {
-            if (isDisconnected(side) || sideModes[side.ordinal()] == TubeMode.EXTRACT || resource.isEmpty() || amount <= 0) {
+        public long insert(ItemVariant resource, long amount, TransactionContext transaction) {
+            if (!supportsInsertion() || resource.isBlank() || amount <= 0) {
                 return 0;
             }
 
@@ -114,28 +70,28 @@ public class VacuumTubeBlockEntity extends AbstractEmfBlockEntity {
             }
             if (freeSlot == -1) return 0;
 
-            int toAccept = Math.min(amount, Config.TUBE_EXTRACT_AMOUNT.getAsInt());
+            int toAccept = (int) Math.min(amount, Config.TUBE_EXTRACT_AMOUNT.getAsInt());
             ItemStack stack = resource.toStack(toAccept);
             Direction toDir = pickOutgoingDirection(level, getBlockPos(), side, stack, transaction);
             if (toDir == null) {
-                return 0; // Reject if no valid destination container is reachable
+                return 0;
             }
 
-            int inserted = travelingStacks.insert(freeSlot, resource, toAccept, transaction);
+            final int targetSlot = freeSlot;
+            long inserted = travelingStacks.getStorage().getSlot(targetSlot).insert(resource, toAccept, transaction);
             if (inserted > 0) {
-                fromDirs[freeSlot] = side;
-                toDirs[freeSlot] = toDir;
-                progress[freeSlot] = 0.0f;
-                prevProgress[freeSlot] = 0.0f;
-                setChanged();
+                transaction.addOuterCloseCallback(result -> {
+                    if (result.wasCommitted()) {
+                        fromDirs[targetSlot] = side;
+                        toDirs[targetSlot] = toDir;
+                        progress[targetSlot] = 0.0f;
+                        prevProgress[targetSlot] = 0.0f;
+                        setChanged();
+                    }
+                });
                 return inserted;
             }
 
-            return 0;
-        }
-
-        @Override
-        public int extract(int slot, ItemResource resource, int amount, TransactionContext transaction) {
             return 0;
         }
     }
@@ -148,7 +104,12 @@ public class VacuumTubeBlockEntity extends AbstractEmfBlockEntity {
         }
     };
 
-    private final TubeItemHandler travelingStacks = new TubeItemHandler(this, MAX_TRAVELING);
+    private final SolenoidItemHandler travelingStacks = new SolenoidItemHandler(MAX_TRAVELING) {
+        @Override
+        protected void onContentsChanged() {
+            VacuumTubeBlockEntity.this.setChanged();
+        }
+    };
 
     private final Direction[] fromDirs = new Direction[MAX_TRAVELING];
     private final Direction[] toDirs = new Direction[MAX_TRAVELING];
@@ -315,29 +276,24 @@ public class VacuumTubeBlockEntity extends AbstractEmfBlockEntity {
      * Simulates insertion into a destination container to check if it has space for the stack.
      */
     private static boolean canContainerAccept(Level level, BlockPos pos, Direction side, ItemStack stack, @Nullable TransactionContext parentTransaction) {
-        ResourceHandler<ItemResource> handler = level.getCapability(Capabilities.Item.BLOCK, pos, side);
+        Storage<ItemVariant> handler = ItemStorage.SIDED.find(level, pos, side);
         if (handler == null) {
-            handler = level.getCapability(Capabilities.Item.BLOCK, pos, null);
+            handler = ItemStorage.SIDED.find(level, pos, null);
         }
-        if (handler == null) return false;
+        if (handler == null || !handler.supportsInsertion()) return false;
 
-        try (Transaction tx = Transaction.open(parentTransaction)) {
-            ItemResource resource = ItemResource.of(stack);
-            int count = stack.getCount();
-            int inserted = handler.insert(resource, count, tx);
-            if (inserted > 0) return true;
-
-            for (int s = 0; s < handler.size(); s++) {
-                if (handler.insert(s, resource, count, tx) > 0) {
-                    return true;
-                }
+        try (Transaction tx = EnergyHandlerUtil.openTransaction(parentTransaction)) {
+            ItemVariant resource = ItemVariant.of(stack);
+            long count = stack.getCount();
+            if (handler.insert(resource, count, tx) > 0) {
+                return true;
             }
         }
         return false;
     }
 
     @Override
-    public @Nullable EnergyHandler getEnergyHandler(@Nullable Direction side) {
+    public @Nullable EnergyStorage getEnergyHandler(@Nullable Direction side) {
         if (side != null && isDisconnected(side)) {
             return null;
         }
@@ -345,7 +301,7 @@ public class VacuumTubeBlockEntity extends AbstractEmfBlockEntity {
     }
 
     @Override
-    public @Nullable ResourceHandler<ItemResource> getItemHandler(@Nullable Direction side) {
+    public @Nullable Storage<ItemVariant> getItemHandler(@Nullable Direction side) {
         if (side == null || isDisconnected(side) || sideModes[side.ordinal()] == TubeMode.EXTRACT) {
             return null;
         }
@@ -369,7 +325,7 @@ public class VacuumTubeBlockEntity extends AbstractEmfBlockEntity {
         // 1. Distribute / pull EMF
         for (Direction dir : Direction.values()) {
             if (isDisconnected(dir)) continue;
-            EnergyHandler neighbour = neighbourHandler(level, pos, dir);
+            EnergyStorage neighbour = neighbourHandler(level, pos, dir);
             if (neighbour == null || neighbour == energyHandler) continue;
             EnergyHandlerUtil.move(neighbour, energyHandler, ENERGY_TRANSFER, null);
         }
@@ -386,11 +342,11 @@ public class VacuumTubeBlockEntity extends AbstractEmfBlockEntity {
             for (Direction dir : Direction.values()) {
                 if (sideModes[dir.ordinal()] != TubeMode.EXTRACT) continue;
 
-                ResourceHandler<ItemResource> neighbour = level.getCapability(Capabilities.Item.BLOCK, pos.relative(dir), dir.getOpposite());
+                Storage<ItemVariant> neighbour = ItemStorage.SIDED.find(level, pos.relative(dir), dir.getOpposite());
                 if (neighbour == null) {
-                    neighbour = level.getCapability(Capabilities.Item.BLOCK, pos.relative(dir), null);
+                    neighbour = ItemStorage.SIDED.find(level, pos.relative(dir), null);
                 }
-                if (neighbour == null) continue;
+                if (neighbour == null || !neighbour.supportsExtraction()) continue;
 
                 // Find first free slot in tube
                 boolean hasFreeSlot = false;
@@ -403,14 +359,14 @@ public class VacuumTubeBlockEntity extends AbstractEmfBlockEntity {
                 if (!hasFreeSlot) break;
 
                 // Extract only if a valid destination container is reachable
-                try (Transaction tx = Transaction.openRoot()) {
-                    for (int slot = 0; slot < neighbour.size(); slot++) {
-                        ItemResource resource = neighbour.getResource(slot);
-                        if (resource.isEmpty()) continue;
+                try (Transaction tx = Transaction.openOuter()) {
+                    for (StorageView<ItemVariant> view : neighbour.nonEmptyViews()) {
+                        ItemVariant resource = view.getResource();
+                        if (resource.isBlank()) continue;
 
-                        int extracted = neighbour.extract(slot, resource, extractAmount, tx);
+                        long extracted = view.extract(resource, extractAmount, tx);
                         if (extracted > 0) {
-                            ItemStack extractedStack = resource.toStack(extracted);
+                            ItemStack extractedStack = resource.toStack((int) extracted);
                             Direction toDir = pickOutgoingDirection(level, pos, dir, extractedStack, tx);
                             if (toDir != null) {
                                 tx.commit();
@@ -473,28 +429,17 @@ public class VacuumTubeBlockEntity extends AbstractEmfBlockEntity {
 
                     // Case B: Insert into destination container
                     if (sideModes[to.ordinal()] == TubeMode.INSERT) {
-                        ResourceHandler<ItemResource> container = level.getCapability(Capabilities.Item.BLOCK, targetPos, targetSide);
+                        Storage<ItemVariant> container = ItemStorage.SIDED.find(level, targetPos, targetSide);
                         if (container == null) {
-                            container = level.getCapability(Capabilities.Item.BLOCK, targetPos, null);
+                            container = ItemStorage.SIDED.find(level, targetPos, null);
                         }
-                        if (container != null) {
-                            try (Transaction tx = Transaction.openRoot()) {
-                                ItemResource resource = ItemResource.of(stack);
-                                int toInsert = stack.getCount();
-                                int inserted = container.insert(resource, toInsert, tx);
-                                if (inserted <= 0) {
-                                    // Slot-by-slot fallback for modded inventories
-                                    for (int s = 0; s < container.size() && toInsert > 0; s++) {
-                                        int ins = container.insert(s, resource, toInsert, tx);
-                                        if (ins > 0) {
-                                            inserted += ins;
-                                            toInsert -= ins;
-                                        }
-                                    }
-                                }
+                        if (container != null && container.supportsInsertion()) {
+                            try (Transaction tx = Transaction.openOuter()) {
+                                ItemVariant resource = ItemVariant.of(stack);
+                                long inserted = container.insert(resource, stack.getCount(), tx);
                                 if (inserted > 0) {
                                     tx.commit();
-                                    stack.shrink(inserted);
+                                    stack.shrink((int) inserted);
                                     if (stack.isEmpty()) {
                                         travelingStacks.setStack(i, ItemStack.EMPTY);
                                         fromDirs[i] = null;

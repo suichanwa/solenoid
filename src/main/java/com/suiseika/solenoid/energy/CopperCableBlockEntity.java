@@ -6,11 +6,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.transfer.energy.EnergyHandler;
-import net.neoforged.neoforge.transfer.energy.EnergyHandlerUtil;
-import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jetbrains.annotations.Nullable;
+import team.reborn.energy.api.EnergyStorage;
 
 /**
  * Copper Cable. Thin version of the EMF relay.
@@ -41,7 +38,7 @@ public class CopperCableBlockEntity extends AbstractEmfBlockEntity {
     }
 
     @Override
-    public @Nullable EnergyHandler getEnergyHandler(@Nullable Direction side) {
+    public @Nullable EnergyStorage getEnergyHandler(@Nullable Direction side) {
         if (side != null && isForcedDisconnected(side)) {
             return null;
         }
@@ -52,58 +49,45 @@ public class CopperCableBlockEntity extends AbstractEmfBlockEntity {
     protected void serverTick(ServerLevel level, BlockPos pos, BlockState state) {
         int transfer = EmfConstants.COPPER_CABLE_TRANSFER;
 
-        // 1. Identify neighbors: separate into Producers, Consumers (Machines), and other Cables
-        java.util.List<EnergyHandler> producers = new java.util.ArrayList<>();
-        java.util.List<EnergyHandler> consumers = new java.util.ArrayList<>();
-        java.util.List<EnergyHandler> otherCables = new java.util.ArrayList<>();
+        java.util.List<EnergyStorage> producers = new java.util.ArrayList<>();
+        java.util.List<EnergyStorage> consumers = new java.util.ArrayList<>();
+        java.util.List<EnergyStorage> otherCables = new java.util.ArrayList<>();
 
         for (Direction dir : Direction.values()) {
             if (isForcedDisconnected(dir)) continue;
-            EnergyHandler neighbour = neighbourHandler(level, pos, dir);
+            EnergyStorage neighbour = neighbourHandler(level, pos, dir);
             if (neighbour == null || neighbour == handler) continue;
 
             if (level.getBlockEntity(pos.relative(dir)) instanceof CopperCableBlockEntity) {
                 otherCables.add(neighbour);
-            } else if (canExtract(neighbour)) {
+            } else if (EnergyHandlerUtil.canExtract(neighbour)) {
                 producers.add(neighbour);
             } else {
                 consumers.add(neighbour);
             }
         }
 
-        // 2. Direct flow: move from producers directly to consumers, bypassing our buffer
-        for (EnergyHandler p : producers) {
-            for (EnergyHandler c : consumers) {
+        for (EnergyStorage p : producers) {
+            for (EnergyStorage c : consumers) {
                 EnergyHandlerUtil.move(p, c, transfer, null);
             }
         }
 
-        // 3. Fill our buffer from producers (if consumers are full or missing)
-        for (EnergyHandler p : producers) {
+        for (EnergyStorage p : producers) {
             EnergyHandlerUtil.move(p, handler, transfer, null);
         }
 
-        // 4. Drain our buffer into consumers
-        for (EnergyHandler c : consumers) {
+        for (EnergyStorage c : consumers) {
             EnergyHandlerUtil.move(handler, c, transfer, null);
         }
 
-        // 5. Cable-to-cable equalization (downhill only)
-        for (EnergyHandler cable : otherCables) {
+        for (EnergyStorage cable : otherCables) {
             int mine = handler.getAmountAsInt();
-            int theirs = cable.getAmountAsInt();
+            int theirs = (int) Math.min(Integer.MAX_VALUE, cable.getAmount());
             if (mine > theirs) {
                 int amount = Math.min(transfer, (mine - theirs + 1) / 2);
                 EnergyHandlerUtil.move(handler, cable, amount, null);
             }
-        }
-    }
-
-    /** Simulated extract (rolled back) to classify a neighbour as a producer/storage vs a consumer. */
-    private static boolean canExtract(EnergyHandler neighbour) {
-        try (Transaction transaction = Transaction.openRoot()) {
-            return neighbour.extract(1, transaction) > 0;
-            // No commit() -> close() rolls the simulation back.
         }
     }
 

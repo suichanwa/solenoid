@@ -57,7 +57,7 @@ public class MagneticCraneBlock extends BaseEntityBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (!level.isClientSide()) {
             if (level.getBlockEntity(pos) instanceof MagneticCraneBlockEntity crane) {
-                player.openMenu(crane, pos);
+                player.openMenu(crane);
             }
         }
         return InteractionResult.SUCCESS;

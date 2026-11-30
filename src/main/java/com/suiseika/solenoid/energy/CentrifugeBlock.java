@@ -45,7 +45,7 @@ public class CentrifugeBlock extends BaseEntityBlock {
         if (!level.isClientSide()) {
             BlockEntity be = level.getBlockEntity(pos);
             if (be instanceof CentrifugeBlockEntity centrifuge) {
-                player.openMenu(centrifuge, pos);
+                player.openMenu(centrifuge);
             }
         }
         return InteractionResult.SUCCESS;

@@ -68,7 +68,7 @@ public class CapacitorBlock extends BaseEntityBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (!level.isClientSide()) {
             if (level.getBlockEntity(pos) instanceof CapacitorBlockEntity capacitor) {
-                player.openMenu(capacitor, pos);
+                player.openMenu(capacitor);
             }
         }
         return InteractionResult.SUCCESS;

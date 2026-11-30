@@ -26,8 +26,8 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumMap;
@@ -170,7 +170,7 @@ public class VacuumTubeBlock extends BaseEntityBlock implements SimpleWaterlogge
             // Connect only to blocks with Item capability (chests, machine item slots, hoppers)
             if (level instanceof Level fullLevel) {
                 BlockEntity neighborBe = level.getBlockEntity(neighborPos);
-                boolean hasItem = fullLevel.getCapability(Capabilities.Item.BLOCK, neighborPos, neighborState, neighborBe, dir.getOpposite()) != null;
+                boolean hasItem = ItemStorage.SIDED.find(fullLevel, neighborPos, neighborState, neighborBe, dir.getOpposite()) != null;
                 if (hasItem) {
                     return mode == TubeMode.EXTRACT ? TubeConnection.EXTRACT : TubeConnection.INSERT;
                 }

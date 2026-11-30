@@ -1,7 +1,7 @@
 package com.suiseika.solenoid.energy;
 
 import com.suiseika.solenoid.SolenoidMenus;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -15,9 +15,9 @@ public class MobMagnetMenu extends AbstractContainerMenu {
     private final MobMagnetBlockEntity blockEntity;
     private final ContainerData data;
 
-    public MobMagnetMenu(int containerId, Inventory playerInventory, FriendlyByteBuf buffer) {
+    public MobMagnetMenu(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory,
-                (MobMagnetBlockEntity) playerInventory.player.level().getBlockEntity(buffer.readBlockPos()),
+                (MobMagnetBlockEntity) playerInventory.player.level().getBlockEntity(pos),
                 new SimpleContainerData(5));
     }
 

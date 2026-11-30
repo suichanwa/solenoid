@@ -1,17 +1,11 @@
 package com.suiseika.solenoid;
 
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.transfer.energy.EnergyHandler;
-import net.neoforged.neoforge.transfer.energy.ItemAccessEnergyHandler;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 /**
  * Advanced handheld ore scanner using electromagnetic induction. Detects non-ferromagnetic
@@ -34,17 +28,12 @@ public class InductionSurveyorItem extends EmfPoweredItem {
     @Override
     public InteractionResult useOn(UseOnContext context) {
         Level level = context.getLevel();
-        BlockPos pos = context.getClickedPos();
         ItemStack stack = context.getItemInHand();
 
-        EnergyHandler source = level.getCapability(Capabilities.Energy.BLOCK, pos, context.getClickedFace());
-        if (source != null) {
-            if (!level.isClientSide()) {
-                rechargeFrom(source, stack);
-            }
+        if (EmfItemEnergyStorage.tryRechargeFromBlock(
+                level, context.getClickedPos(), context.getClickedFace(), this, stack)) {
             return InteractionResult.SUCCESS;
         }
-
         return scan(level, stack);
     }
 
@@ -66,26 +55,7 @@ public class InductionSurveyorItem extends EmfPoweredItem {
         return InteractionResult.SUCCESS;
     }
 
-    /** Pulls EMF out of {@code source} into the item buffer, capped at remaining space. */
-    private void rechargeFrom(EnergyHandler source, ItemStack stack) {
-        int current = getEnergy(stack);
-        int space = getCapacity() - current;
-        if (space <= 0) {
-            return;
-        }
-        try (Transaction tx = Transaction.openRoot()) {
-            int extracted = source.extract(space, tx);
-            if (extracted > 0) {
-                setEnergy(stack, current + extracted);
-                tx.commit();
-            }
-        }
-    }
-
-    public static void registerCapabilities(RegisterCapabilitiesEvent event) {
-        event.registerItem(Capabilities.Energy.ITEM,
-                (stack, access) -> new ItemAccessEnergyHandler(
-                        access, SolenoidDataComponents.EMF_ENERGY.get(), CAPACITY, MAX_TRANSFER),
-                MagnetiteItems.INDUCTION_SURVEYOR.get());
+    public static void registerCapabilities() {
+        EmfItemEnergyStorage.register(MagnetiteItems.INDUCTION_SURVEYOR.get(), CAPACITY, MAX_TRANSFER);
     }
 }

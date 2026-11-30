@@ -45,7 +45,7 @@ public class ChemicalReactorBlock extends BaseEntityBlock {
         if (!level.isClientSide()) {
             BlockEntity be = level.getBlockEntity(pos);
             if (be instanceof ChemicalReactorBlockEntity reactor) {
-                player.openMenu(reactor, pos);
+                player.openMenu(reactor);
             }
         }
         return InteractionResult.SUCCESS;

@@ -45,7 +45,7 @@ public class SeparatorBlock extends BaseEntityBlock {
         if (!level.isClientSide()) {
             BlockEntity be = level.getBlockEntity(pos);
             if (be instanceof SeparatorBlockEntity separator) {
-                player.openMenu(separator, pos);
+                player.openMenu(separator);
             }
         }
         return InteractionResult.SUCCESS;

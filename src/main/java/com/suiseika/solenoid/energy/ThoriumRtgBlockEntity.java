@@ -1,10 +1,10 @@
 package com.suiseika.solenoid.energy;
 
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -12,17 +12,14 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.transfer.energy.EnergyHandler;
-import net.neoforged.neoforge.transfer.energy.EnergyHandlerUtil;
-import net.neoforged.neoforge.transfer.energy.InfiniteEnergyHandler;
-import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 import org.jetbrains.annotations.Nullable;
+import team.reborn.energy.api.EnergyStorage;
 
 /**
  * Thorium RTG Block Entity.
  * Generates energy from thorium decay and pushes it to adjacent blocks.
  */
-public class ThoriumRtgBlockEntity extends AbstractEmfBlockEntity implements MenuProvider {
+public class ThoriumRtgBlockEntity extends AbstractEmfBlockEntity implements ExtendedMenuProvider<BlockPos> {
     private int fuel = EmfConstants.RTG_MAX_FUEL;
 
     /**
@@ -80,7 +77,7 @@ public class ThoriumRtgBlockEntity extends AbstractEmfBlockEntity implements Men
     }
 
     @Override
-    public @Nullable EnergyHandler getEnergyHandler(@Nullable Direction side) {
+    public @Nullable EnergyStorage getEnergyHandler(@Nullable Direction side) {
         return energyStorage;
     }
 
@@ -88,12 +85,11 @@ public class ThoriumRtgBlockEntity extends AbstractEmfBlockEntity implements Men
     protected void serverTick(ServerLevel level, BlockPos pos, BlockState state) {
         boolean changed = false;
 
-        // 1. Decay: top the internal buffer back up to full from remaining fuel.
         if (fuel > 0) {
             int space = energyStorage.getCapacityAsInt() - energyStorage.getAmountAsInt();
             int toGenerate = Math.min(fuel, space);
             if (toGenerate > 0) {
-                long moved = EnergyHandlerUtil.move(InfiniteEnergyHandler.INSTANCE, energyStorage, toGenerate, null);
+                long moved = EnergyHandlerUtil.move(EnergyHandlerUtil.INFINITE_SOURCE, energyStorage, toGenerate, null);
                 if (moved > 0) {
                     fuel -= (int) moved;
                     changed = true;
@@ -101,13 +97,12 @@ public class ThoriumRtgBlockEntity extends AbstractEmfBlockEntity implements Men
             }
         }
 
-        // 2. Push up to RTG_OUTPUT to every adjacent EMF acceptor (cables and machines alike).
         int output = 0;
         if (energyStorage.getAmountAsInt() > 0) {
             for (Direction dir : Direction.values()) {
                 if (energyStorage.getAmountAsInt() == 0) break;
 
-                EnergyHandler neighbour = neighbourHandler(level, pos, dir);
+                EnergyStorage neighbour = neighbourHandler(level, pos, dir);
                 if (neighbour != null && neighbour != energyStorage) {
                     long moved = EnergyHandlerUtil.move(energyStorage, neighbour, EmfConstants.RTG_OUTPUT, null);
                     if (moved > 0) {

@@ -1,7 +1,7 @@
 package com.suiseika.solenoid.energy;
 
 import com.suiseika.solenoid.SolenoidMenus;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -10,15 +10,14 @@ import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
 
 public class MagneticCraneMenu extends AbstractContainerMenu {
     private final MagneticCraneBlockEntity blockEntity;
     private final ContainerData data;
 
-    public MagneticCraneMenu(int containerId, Inventory playerInventory, FriendlyByteBuf buffer) {
+    public MagneticCraneMenu(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory,
-                (MagneticCraneBlockEntity) playerInventory.player.level().getBlockEntity(buffer.readBlockPos()),
+                (MagneticCraneBlockEntity) playerInventory.player.level().getBlockEntity(pos),
                 new SimpleContainerData(5));
     }
 
@@ -31,7 +30,7 @@ public class MagneticCraneMenu extends AbstractContainerMenu {
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 3; col++) {
                 int slotIndex = col + row * 3;
-                this.addSlot(new ResourceHandlerSlot(handler, handler::set, slotIndex, 62 + col * 18, 26 + row * 18));
+                this.addSlot(new Slot(handler, slotIndex, 62 + col * 18, 26 + row * 18));
             }
         }
 

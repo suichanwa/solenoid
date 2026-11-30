@@ -1,5 +1,6 @@
 package com.suiseika.solenoid.energy;
 
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -7,7 +8,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -21,10 +21,8 @@ import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.transfer.energy.EnergyHandler;
-import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
-import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import org.jetbrains.annotations.Nullable;
+import team.reborn.energy.api.EnergyStorage;
 
 import java.util.Optional;
 
@@ -33,39 +31,16 @@ import java.util.Optional;
  * {@link EmfConstants#INDUCTION_FURNACE_SMELT_TICKS} ticks (faster than a vanilla furnace's 200),
  * with no fuel slot — EMF is the fuel. Metal ingot outputs (gated on the {@code c:ingots} tag) have
  * a {@link EmfConstants#INDUCTION_FURNACE_BONUS_CHANCE} chance of a +1 bonus on completion.
- *
- * <p>Energy/progress are synced to the client exactly like the {@link CrusherBlockEntity}: the large
- * ints are split across two 16-bit data slots because the container-data wire format truncates to a
- * signed short.</p>
  */
-public class InductionFurnaceBlockEntity extends AbstractEmfBlockEntity implements MenuProvider {
-    /** NeoForge common tag for metal ingots; gates the bonus-yield perk. */
+public class InductionFurnaceBlockEntity extends AbstractEmfBlockEntity implements ExtendedMenuProvider<BlockPos> {
     private static final TagKey<Item> INGOTS = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "ingots"));
 
-    private static class FurnaceItemHandler extends ItemStacksResourceHandler {
-        private final InductionFurnaceBlockEntity be;
-
-        FurnaceItemHandler(InductionFurnaceBlockEntity be) {
-            super(2);
-            this.be = be;
-        }
-
+    private final SolenoidItemHandler itemHandler = new SolenoidItemHandler(2) {
         @Override
-        protected void onContentsChanged(int slot, ItemStack stack) {
-            be.setChanged();
+        protected void onContentsChanged() {
+            InductionFurnaceBlockEntity.this.setChanged();
         }
-
-        ItemStack getStack(int slot) {
-            return this.stacks.get(slot);
-        }
-
-        void setStack(int slot, ItemStack stack) {
-            this.stacks.set(slot, stack);
-            onContentsChanged(slot, stack);
-        }
-    }
-
-    private final FurnaceItemHandler itemHandler;
+    };
 
     private final SimpleEnergyHandler energyHandler = new SimpleEnergyHandler(
             EmfConstants.INDUCTION_FURNACE_CAPACITY, EmfConstants.INDUCTION_FURNACE_INPUT, 0) {
@@ -113,7 +88,6 @@ public class InductionFurnaceBlockEntity extends AbstractEmfBlockEntity implemen
 
     public InductionFurnaceBlockEntity(BlockPos pos, BlockState state) {
         super(EmfBlocks.INDUCTION_FURNACE_BE.get(), pos, state);
-        this.itemHandler = new FurnaceItemHandler(this);
     }
 
     @Override
@@ -142,12 +116,12 @@ public class InductionFurnaceBlockEntity extends AbstractEmfBlockEntity implemen
     }
 
     @Override
-    public ItemStacksResourceHandler getItemHandler() {
+    public SolenoidItemHandler getItemHandler() {
         return itemHandler;
     }
 
     @Override
-    public @Nullable EnergyHandler getEnergyHandler(@Nullable Direction side) {
+    public @Nullable EnergyStorage getEnergyHandler(@Nullable Direction side) {
         return energyHandler;
     }
 

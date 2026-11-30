@@ -1,7 +1,7 @@
 package com.suiseika.solenoid.energy;
 
 import com.suiseika.solenoid.SolenoidMenus;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -21,9 +21,9 @@ public class ThoriumRtgMenu extends AbstractContainerMenu {
     private final ThoriumRtgBlockEntity blockEntity;
     private final ContainerData data;
 
-    public ThoriumRtgMenu(int containerId, Inventory playerInventory, FriendlyByteBuf buffer) {
+    public ThoriumRtgMenu(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory,
-                (ThoriumRtgBlockEntity) playerInventory.player.level().getBlockEntity(buffer.readBlockPos()),
+                (ThoriumRtgBlockEntity) playerInventory.player.level().getBlockEntity(pos),
                 new SimpleContainerData(7));
     }
 

@@ -89,7 +89,11 @@ public class WrenchItem extends Item {
             if (!level.isClientSide()) {
                 Rotation rotation = context.getPlayer() != null && context.getPlayer().isSecondaryUseActive()
                         ? Rotation.COUNTERCLOCKWISE_90 : Rotation.CLOCKWISE_90;
-                BlockState rotatedState = state.rotate(level, pos, rotation);
+                BlockState rotatedState = state.rotate(rotation);
+                if (rotatedState == state) {
+                    Direction currentFacing = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
+                    rotatedState = state.setValue(BlockStateProperties.HORIZONTAL_FACING, rotation.rotate(currentFacing));
+                }
                 level.setBlock(pos, rotatedState, 3);
 
                 Direction newFacing = rotatedState.getValue(BlockStateProperties.HORIZONTAL_FACING);

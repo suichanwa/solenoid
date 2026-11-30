@@ -1,10 +1,14 @@
 package com.suiseika.solenoid.energy;
 
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+import net.fabricmc.fabric.api.transfer.v1.storage.StorageUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -16,12 +20,8 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
-import net.neoforged.neoforge.transfer.energy.EnergyHandler;
-import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
-import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import org.jetbrains.annotations.Nullable;
+import team.reborn.energy.api.EnergyStorage;
 
 import java.util.List;
 
@@ -30,7 +30,7 @@ import java.util.List;
  * Uses EMF power to vacuum dropped items in an area below/around it into its 9-slot inventory,
  * and automatically pushes stored items into adjacent item handlers (chests, hoppers, pipes).
  */
-public class MagneticCraneBlockEntity extends AbstractEmfBlockEntity implements MenuProvider {
+public class MagneticCraneBlockEntity extends AbstractEmfBlockEntity implements ExtendedMenuProvider<BlockPos> {
     public static final int CAPACITY = 20_000;
     public static final int MAX_INPUT = 1_000;
     public static final int PULL_COST_PER_ITEM = 5;
@@ -39,30 +39,12 @@ public class MagneticCraneBlockEntity extends AbstractEmfBlockEntity implements 
     public static final double VERTICAL_DOWN = 8.0;
     public static final double VERTICAL_UP = 1.0;
 
-    public static class CraneItemHandler extends ItemStacksResourceHandler {
-        private final MagneticCraneBlockEntity be;
-
-        public CraneItemHandler(MagneticCraneBlockEntity be) {
-            super(9);
-            this.be = be;
-        }
-
+    private final SolenoidItemHandler itemHandler = new SolenoidItemHandler(9) {
         @Override
-        protected void onContentsChanged(int slot, ItemStack stack) {
-            be.setChanged();
+        protected void onContentsChanged() {
+            MagneticCraneBlockEntity.this.setChanged();
         }
-
-        public ItemStack getStack(int slot) {
-            return this.stacks.get(slot);
-        }
-
-        public void setStack(int slot, ItemStack stack) {
-            this.stacks.set(slot, stack);
-            onContentsChanged(slot, stack);
-        }
-    }
-
-    private final CraneItemHandler itemHandler = new CraneItemHandler(this);
+    };
 
     private final SimpleEnergyHandler energyHandler = new SimpleEnergyHandler(CAPACITY, MAX_INPUT, 0) {
         @Override
@@ -104,16 +86,18 @@ public class MagneticCraneBlockEntity extends AbstractEmfBlockEntity implements 
     }
 
     @Override
-    public @Nullable EnergyHandler getEnergyHandler(@Nullable Direction side) {
+    public @Nullable EnergyStorage getEnergyHandler(@Nullable Direction side) {
         return energyHandler;
     }
 
-    public CraneItemHandler getItemHandler() {
+    @Override
+    public SolenoidItemHandler getItemHandler() {
         return itemHandler;
     }
 
-    public CraneItemHandler getItemHandler(@Nullable Direction side) {
-        return itemHandler;
+    @Override
+    public Storage<ItemVariant> getItemHandler(@Nullable Direction side) {
+        return itemHandler.getStorage();
     }
 
     public ContainerData getDataAccess() {
@@ -252,12 +236,12 @@ public class MagneticCraneBlockEntity extends AbstractEmfBlockEntity implements 
 
     private void ejectItems(ServerLevel level, BlockPos pos) {
         for (Direction dir : Direction.values()) {
-            var neighbour = level.getCapability(Capabilities.Item.BLOCK, pos.relative(dir), dir.getOpposite());
+            Storage<ItemVariant> neighbour = ItemStorage.SIDED.find(level, pos.relative(dir), dir.getOpposite());
             if (neighbour == null) {
                 continue;
             }
 
-            int moved = ResourceHandlerUtil.move(itemHandler, neighbour, r -> true, 4, null);
+            long moved = StorageUtil.move(itemHandler.getStorage(), neighbour, r -> true, 4, null);
             if (moved > 0) {
                 this.active = true;
                 setChanged();

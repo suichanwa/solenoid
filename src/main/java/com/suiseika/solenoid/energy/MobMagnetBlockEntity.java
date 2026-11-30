@@ -1,10 +1,10 @@
 package com.suiseika.solenoid.energy;
 
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -15,13 +15,12 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.transfer.energy.EnergyHandler;
-import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 import org.jetbrains.annotations.Nullable;
+import team.reborn.energy.api.EnergyStorage;
 
 import java.util.List;
 
-public class MobMagnetBlockEntity extends AbstractEmfBlockEntity implements MenuProvider {
+public class MobMagnetBlockEntity extends AbstractEmfBlockEntity implements ExtendedMenuProvider<BlockPos> {
     public static final int PULL_COST_PER_TICK = 20;
     public static final double RADIUS = 8.0;
 
@@ -64,11 +63,11 @@ public class MobMagnetBlockEntity extends AbstractEmfBlockEntity implements Menu
     }
 
     @Override
-    public @Nullable EnergyHandler getEnergyHandler(@Nullable Direction side) {
+    public @Nullable EnergyStorage getEnergyHandler(@Nullable Direction side) {
         return energyHandler;
     }
 
-    public @Nullable EnergyHandler getEnergyHandler() {
+    public @Nullable EnergyStorage getEnergyHandler() {
         return energyHandler;
     }
 

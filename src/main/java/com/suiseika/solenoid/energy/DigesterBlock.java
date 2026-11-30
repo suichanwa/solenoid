@@ -45,7 +45,7 @@ public class DigesterBlock extends BaseEntityBlock {
         if (!level.isClientSide()) {
             BlockEntity be = level.getBlockEntity(pos);
             if (be instanceof DigesterBlockEntity digester) {
-                player.openMenu(digester, pos);
+                player.openMenu(digester);
             }
         }
         return InteractionResult.SUCCESS;

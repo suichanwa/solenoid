@@ -1,63 +1,56 @@
 package com.suiseika.solenoid;
 
+import com.suiseika.solenoid.SolenoidRegistry.ItemHolder;
 import net.minecraft.world.item.Item;
-import net.neoforged.neoforge.registries.DeferredItem;
-import net.neoforged.neoforge.registries.DeferredRegister;
 
 public class MagnetiteItems {
-    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Solenoid.MODID);
+    public static final ItemHolder<Item> RAW_MAGNETITE = SolenoidRegistry.registerItem("raw_magnetite", Item::new);
+    public static final ItemHolder<Item> MAGNETITE_INGOT = SolenoidRegistry.registerItem("magnetite_ingot", Item::new);
+    public static final ItemHolder<Item> MAGNET = SolenoidRegistry.registerItem("magnet", Item::new);
+    public static final ItemHolder<Item> COPPER_COIL = SolenoidRegistry.registerItem("copper_coil", Item::new);
+    public static final ItemHolder<Item> GRINDING_GEAR = SolenoidRegistry.registerItem("grinding_gear", Item::new);
 
-    public static final DeferredItem<Item> RAW_MAGNETITE = ITEMS.registerItem("raw_magnetite", Item::new);
+    public static final ItemHolder<WrenchItem> WRENCH = SolenoidRegistry.registerItem("wrench", WrenchItem::new, p -> p.stacksTo(1));
+    public static final ItemHolder<MultimeterItem> MULTIMETER = SolenoidRegistry.registerItem("multimeter", MultimeterItem::new, p -> p.stacksTo(1));
+    public static final ItemHolder<Item> SCREEN = SolenoidRegistry.registerItem("screen", Item::new);
 
-    public static final DeferredItem<Item> MAGNETITE_INGOT = ITEMS.registerItem("magnetite_ingot", Item::new);
+    public static final ItemHolder<InductionSurveyorItem> INDUCTION_SURVEYOR =
+            SolenoidRegistry.registerItem("induction_surveyor", InductionSurveyorItem::new, p -> p.stacksTo(1));
 
-    public static final DeferredItem<Item> MAGNET = ITEMS.registerItem("magnet", Item::new);
-
-    public static final DeferredItem<Item> COPPER_COIL = ITEMS.registerItem("copper_coil", Item::new);
-
-    public static final DeferredItem<Item> GRINDING_GEAR = ITEMS.registerItem("grinding_gear", Item::new);
-
-    public static final DeferredItem<WrenchItem> WRENCH = ITEMS.registerItem("wrench", WrenchItem::new, p -> p.stacksTo(1));
-
-    public static final DeferredItem<MultimeterItem> MULTIMETER = ITEMS.registerItem("multimeter", MultimeterItem::new, p -> p.stacksTo(1));
-
-    public static final DeferredItem<Item> SCREEN = ITEMS.registerItem("screen", Item::new);
-
-    public static final DeferredItem<InductionSurveyorItem> INDUCTION_SURVEYOR =
-            ITEMS.registerItem("induction_surveyor", InductionSurveyorItem::new, p -> p.stacksTo(1));
-
-    public static final DeferredItem<Item> RAW_MONAZITE = ITEMS.registerItem("raw_monazite", Item::new);
+    public static final ItemHolder<Item> RAW_MONAZITE = SolenoidRegistry.registerItem("raw_monazite", Item::new);
 
     // Monazite processing line intermediates.
-    public static final DeferredItem<Item> SAWDUST = ITEMS.registerItem("sawdust", Item::new);
-    public static final DeferredItem<Item> LYE = ITEMS.registerItem("lye", Item::new);
-    public static final DeferredItem<Item> CRUSHED_MONAZITE = ITEMS.registerItem("crushed_monazite", Item::new);
-    public static final DeferredItem<Item> MONAZITE_CONCENTRATE = ITEMS.registerItem("monazite_concentrate", Item::new);
-    public static final DeferredItem<Item> RARE_EARTH_CAKE = ITEMS.registerItem("rare_earth_cake", Item::new);
-    public static final DeferredItem<Item> THORIUM_SLUDGE = ITEMS.registerItem("thorium_sludge", Item::new);
-    public static final DeferredItem<Item> PHOSPHATE = ITEMS.registerItem("phosphate", Item::new);
+    public static final ItemHolder<Item> SAWDUST = SolenoidRegistry.registerItem("sawdust", Item::new);
+    public static final ItemHolder<Item> LYE = SolenoidRegistry.registerItem("lye", Item::new);
+    public static final ItemHolder<Item> CRUSHED_MONAZITE = SolenoidRegistry.registerItem("crushed_monazite", Item::new);
+    public static final ItemHolder<Item> MONAZITE_CONCENTRATE = SolenoidRegistry.registerItem("monazite_concentrate", Item::new);
+    public static final ItemHolder<Item> RARE_EARTH_CAKE = SolenoidRegistry.registerItem("rare_earth_cake", Item::new);
+    public static final ItemHolder<Item> THORIUM_SLUDGE = SolenoidRegistry.registerItem("thorium_sludge", Item::new);
+    public static final ItemHolder<Item> PHOSPHATE = SolenoidRegistry.registerItem("phosphate", Item::new);
 
-    public static final DeferredItem<Item> CERIUM_DUST = ITEMS.registerItem("cerium_dust", Item::new);
-    public static final DeferredItem<Item> NEODYMIUM_DUST = ITEMS.registerItem("neodymium_dust", Item::new);
-    public static final DeferredItem<Item> THORIUM_DUST = ITEMS.registerItem("thorium_dust", Item::new);
+    public static final ItemHolder<Item> CERIUM_DUST = SolenoidRegistry.registerItem("cerium_dust", Item::new);
+    public static final ItemHolder<Item> NEODYMIUM_DUST = SolenoidRegistry.registerItem("neodymium_dust", Item::new);
+    public static final ItemHolder<Item> THORIUM_DUST = SolenoidRegistry.registerItem("thorium_dust", Item::new);
 
-    public static final DeferredItem<Item> COPPER_CERIUM_BATTERY = ITEMS.registerItem("copper_cerium_battery", Item::new);
+    public static final ItemHolder<Item> COPPER_CERIUM_BATTERY = SolenoidRegistry.registerItem("copper_cerium_battery", Item::new);
 
-    public static final DeferredItem<Item> CERIUM_INGOT = ITEMS.registerItem("cerium_ingot", Item::new);
-    public static final DeferredItem<Item> NEODYMIUM_INGOT = ITEMS.registerItem("neodymium_ingot", Item::new);
-    public static final DeferredItem<Item> THORIUM_INGOT = ITEMS.registerItem("thorium_ingot", Item::new);
+    public static final ItemHolder<Item> CERIUM_INGOT = SolenoidRegistry.registerItem("cerium_ingot", Item::new);
+    public static final ItemHolder<Item> NEODYMIUM_INGOT = SolenoidRegistry.registerItem("neodymium_ingot", Item::new);
+    public static final ItemHolder<Item> THORIUM_INGOT = SolenoidRegistry.registerItem("thorium_ingot", Item::new);
 
-    public static final DeferredItem<Item> THORIUM_PELLET = ITEMS.registerItem("thorium_pellet", Item::new);
+    public static final ItemHolder<Item> THORIUM_PELLET = SolenoidRegistry.registerItem("thorium_pellet", Item::new);
 
-    public static final DeferredItem<Item> MACHINE_FRAME = ITEMS.registerItem("machine_frame", Item::new);
-    public static final DeferredItem<Item> SCREW = ITEMS.registerItem("screw", Item::new);
+    public static final ItemHolder<Item> MACHINE_FRAME = SolenoidRegistry.registerItem("machine_frame", Item::new);
+    public static final ItemHolder<Item> SCREW = SolenoidRegistry.registerItem("screw", Item::new);
 
-    public static final DeferredItem<MagnetCharmItem> MAGNET_CHARM =
-            ITEMS.registerItem("magnet_charm", MagnetCharmItem::new, p -> p.stacksTo(1));
+    public static final ItemHolder<MagnetCharmItem> MAGNET_CHARM =
+            SolenoidRegistry.registerItem("magnet_charm", MagnetCharmItem::new, p -> p.stacksTo(1));
 
-    public static final DeferredItem<RepulsorItem> REPULSOR =
-            ITEMS.registerItem("repulsor", RepulsorItem::new, p -> p.stacksTo(1));
+    public static final ItemHolder<RepulsorItem> REPULSOR =
+            SolenoidRegistry.registerItem("repulsor", RepulsorItem::new, p -> p.stacksTo(1));
 
-    public static final DeferredItem<ForceFieldGeneratorItem> FORCE_FIELD_GENERATOR =
-            ITEMS.registerItem("force_field_generator", ForceFieldGeneratorItem::new, p -> p.stacksTo(1));
+    public static final ItemHolder<ForceFieldGeneratorItem> FORCE_FIELD_GENERATOR =
+            SolenoidRegistry.registerItem("force_field_generator", ForceFieldGeneratorItem::new, p -> p.stacksTo(1));
+
+    public static void register() {}
 }

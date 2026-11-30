@@ -1,73 +1,63 @@
 package com.suiseika.solenoid.energy;
 
-import net.neoforged.neoforge.transfer.energy.EnergyHandler;
-import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
+import team.reborn.energy.api.EnergyStorage;
 
 import java.util.function.Supplier;
 
 /**
- * Wraps an EnergyHandler and filters energy insert/extract based on the configured MachineSideMode.
+ * Wraps an {@link EnergyStorage} and filters insert/extract based on the configured {@link MachineSideMode}.
  */
-public class SidedEnergyHandler implements EnergyHandler {
-    private final EnergyHandler backing;
+public class SidedEnergyHandler implements EnergyStorage {
+    private final EnergyStorage backing;
     private final Supplier<MachineSideMode> modeSupplier;
 
-    public SidedEnergyHandler(EnergyHandler backing, Supplier<MachineSideMode> modeSupplier) {
+    public SidedEnergyHandler(EnergyStorage backing, Supplier<MachineSideMode> modeSupplier) {
         this.backing = backing;
         this.modeSupplier = modeSupplier;
     }
 
     @Override
-    public int insert(int amount, TransactionContext transaction) {
+    public boolean supportsInsertion() {
         MachineSideMode mode = modeSupplier.get();
-        if (mode != MachineSideMode.INPUT && mode != MachineSideMode.BOTH) {
+        return (mode == MachineSideMode.INPUT || mode == MachineSideMode.BOTH) && backing.supportsInsertion();
+    }
+
+    @Override
+    public long insert(long amount, TransactionContext transaction) {
+        if (!supportsInsertion()) {
             return 0;
         }
         return backing.insert(amount, transaction);
     }
 
     @Override
-    public int extract(int amount, TransactionContext transaction) {
+    public boolean supportsExtraction() {
         MachineSideMode mode = modeSupplier.get();
-        if (mode != MachineSideMode.OUTPUT && mode != MachineSideMode.BOTH) {
+        return (mode == MachineSideMode.OUTPUT || mode == MachineSideMode.BOTH) && backing.supportsExtraction();
+    }
+
+    @Override
+    public long extract(long amount, TransactionContext transaction) {
+        if (!supportsExtraction()) {
             return 0;
         }
         return backing.extract(amount, transaction);
     }
 
     @Override
-    public int getAmountAsInt() {
-        MachineSideMode mode = modeSupplier.get();
-        if (mode == MachineSideMode.DISABLED) {
+    public long getAmount() {
+        if (modeSupplier.get() == MachineSideMode.DISABLED) {
             return 0;
         }
-        return backing.getAmountAsInt();
+        return backing.getAmount();
     }
 
     @Override
-    public int getCapacityAsInt() {
-        MachineSideMode mode = modeSupplier.get();
-        if (mode == MachineSideMode.DISABLED) {
+    public long getCapacity() {
+        if (modeSupplier.get() == MachineSideMode.DISABLED) {
             return 0;
         }
-        return backing.getCapacityAsInt();
-    }
-
-    @Override
-    public long getAmountAsLong() {
-        MachineSideMode mode = modeSupplier.get();
-        if (mode == MachineSideMode.DISABLED) {
-            return 0;
-        }
-        return backing.getAmountAsLong();
-    }
-
-    @Override
-    public long getCapacityAsLong() {
-        MachineSideMode mode = modeSupplier.get();
-        if (mode == MachineSideMode.DISABLED) {
-            return 0;
-        }
-        return backing.getCapacityAsLong();
+        return backing.getCapacity();
     }
 }

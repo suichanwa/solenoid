@@ -3,10 +3,10 @@ package com.suiseika.solenoid.energy;
 import com.suiseika.solenoid.recipe.CentrifugingRecipe;
 import com.suiseika.solenoid.recipe.SeparationOutput;
 import com.suiseika.solenoid.recipe.SolenoidRecipes;
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -17,43 +17,23 @@ import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.transfer.energy.EnergyHandler;
-import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
-import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import org.jetbrains.annotations.Nullable;
+import team.reborn.energy.api.EnergyStorage;
 
 import java.util.Optional;
 
 /** Centrifuge: density separation into final dusts. Slot 0 input, slots 1-3 outputs. */
-public class CentrifugeBlockEntity extends AbstractEmfBlockEntity implements MenuProvider {
+public class CentrifugeBlockEntity extends AbstractEmfBlockEntity implements ExtendedMenuProvider<BlockPos> {
     private static final int INPUT = 0;
     private static final int OUT_FIRST = 1;
     private static final int OUT_LAST = 3;
 
-    private static class CentrifugeItemHandler extends ItemStacksResourceHandler {
-        private final CentrifugeBlockEntity be;
-
-        CentrifugeItemHandler(CentrifugeBlockEntity be) {
-            super(4);
-            this.be = be;
-        }
-
+    private final SolenoidItemHandler itemHandler = new SolenoidItemHandler(4) {
         @Override
-        protected void onContentsChanged(int slot, ItemStack stack) {
-            be.setChanged();
+        protected void onContentsChanged() {
+            CentrifugeBlockEntity.this.setChanged();
         }
-
-        ItemStack getStack(int slot) {
-            return this.stacks.get(slot);
-        }
-
-        void setStack(int slot, ItemStack stack) {
-            this.stacks.set(slot, stack);
-            onContentsChanged(slot, stack);
-        }
-    }
-
-    private final CentrifugeItemHandler itemHandler = new CentrifugeItemHandler(this);
+    };
 
     private final SimpleEnergyHandler energyHandler = new SimpleEnergyHandler(50_000, 1_000, 0) {
         @Override
@@ -131,12 +111,12 @@ public class CentrifugeBlockEntity extends AbstractEmfBlockEntity implements Men
     }
 
     @Override
-    public ItemStacksResourceHandler getItemHandler() {
+    public SolenoidItemHandler getItemHandler() {
         return itemHandler;
     }
 
     @Override
-    public @Nullable EnergyHandler getEnergyHandler(@Nullable Direction side) {
+    public @Nullable EnergyStorage getEnergyHandler(@Nullable Direction side) {
         return energyHandler;
     }
 

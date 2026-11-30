@@ -1,7 +1,7 @@
 package com.suiseika.solenoid.energy;
 
 import com.suiseika.solenoid.SolenoidMenus;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -10,15 +10,14 @@ import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
 
 public class InductionFurnaceMenu extends AbstractContainerMenu implements ISidedMachineMenu {
     private final InductionFurnaceBlockEntity blockEntity;
     private final ContainerData data;
 
-    public InductionFurnaceMenu(int containerId, Inventory playerInventory, FriendlyByteBuf buffer) {
+    public InductionFurnaceMenu(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory,
-                (InductionFurnaceBlockEntity) playerInventory.player.level().getBlockEntity(buffer.readBlockPos()),
+                (InductionFurnaceBlockEntity) playerInventory.player.level().getBlockEntity(pos),
                 new SimpleContainerData(13));
     }
 
@@ -28,8 +27,8 @@ public class InductionFurnaceMenu extends AbstractContainerMenu implements ISide
         this.data = data;
 
         var handler = blockEntity.getItemHandler();
-        this.addSlot(new ResourceHandlerSlot(handler, (slot, resource, amount) -> handler.set(slot, resource, amount), 0, 56, 44));
-        this.addSlot(new ResourceHandlerSlot(handler, (slot, resource, amount) -> handler.set(slot, resource, amount), 1, 116, 44));
+        this.addSlot(new Slot(handler, 0, 56, 44));
+        this.addSlot(new Slot(handler, 1, 116, 44));
 
         addPlayerInventory(playerInventory);
         addDataSlots(data);

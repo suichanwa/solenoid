@@ -49,7 +49,7 @@ public class InductionFurnaceBlock extends BaseEntityBlock {
         if (!level.isClientSide()) {
             BlockEntity be = level.getBlockEntity(pos);
             if (be instanceof InductionFurnaceBlockEntity furnace) {
-                player.openMenu(furnace, pos);
+                player.openMenu(furnace);
             }
         }
         return InteractionResult.SUCCESS;

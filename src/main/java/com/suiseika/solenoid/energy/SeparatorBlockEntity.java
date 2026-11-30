@@ -3,10 +3,10 @@ package com.suiseika.solenoid.energy;
 import com.suiseika.solenoid.recipe.SeparatingRecipe;
 import com.suiseika.solenoid.recipe.SeparationOutput;
 import com.suiseika.solenoid.recipe.SolenoidRecipes;
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -17,38 +17,18 @@ import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.transfer.energy.EnergyHandler;
-import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
-import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import org.jetbrains.annotations.Nullable;
+import team.reborn.energy.api.EnergyStorage;
 
 import java.util.Optional;
 
-public class SeparatorBlockEntity extends AbstractEmfBlockEntity implements MenuProvider {
-    private static class SeparatorItemHandler extends ItemStacksResourceHandler {
-        private final SeparatorBlockEntity be;
-
-        SeparatorItemHandler(SeparatorBlockEntity be) {
-            super(3);
-            this.be = be;
-        }
-
+public class SeparatorBlockEntity extends AbstractEmfBlockEntity implements ExtendedMenuProvider<BlockPos> {
+    private final SolenoidItemHandler itemHandler = new SolenoidItemHandler(3) {
         @Override
-        protected void onContentsChanged(int slot, ItemStack stack) {
-            be.setChanged();
+        protected void onContentsChanged() {
+            SeparatorBlockEntity.this.setChanged();
         }
-
-        ItemStack getStack(int slot) {
-            return this.stacks.get(slot);
-        }
-
-        void setStack(int slot, ItemStack stack) {
-            this.stacks.set(slot, stack);
-            onContentsChanged(slot, stack);
-        }
-    }
-
-    private final SeparatorItemHandler itemHandler = new SeparatorItemHandler(this);
+    };
 
     private final SimpleEnergyHandler energyHandler = new SimpleEnergyHandler(10000, 1000, 0) {
         @Override
@@ -131,12 +111,12 @@ public class SeparatorBlockEntity extends AbstractEmfBlockEntity implements Menu
     }
 
     @Override
-    public ItemStacksResourceHandler getItemHandler() {
+    public SolenoidItemHandler getItemHandler() {
         return itemHandler;
     }
 
     @Override
-    public @Nullable EnergyHandler getEnergyHandler(@Nullable Direction side) {
+    public @Nullable EnergyStorage getEnergyHandler(@Nullable Direction side) {
         return energyHandler;
     }
 

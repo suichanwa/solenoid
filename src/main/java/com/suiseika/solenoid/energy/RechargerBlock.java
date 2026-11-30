@@ -49,7 +49,7 @@ public class RechargerBlock extends BaseEntityBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (!level.isClientSide()) {
             if (level.getBlockEntity(pos) instanceof RechargerBlockEntity recharger) {
-                player.openMenu(recharger, pos);
+                player.openMenu(recharger);
             }
         }
         return InteractionResult.SUCCESS;

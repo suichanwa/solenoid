@@ -56,7 +56,7 @@ public class MobMagnetBlock extends BaseEntityBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (!level.isClientSide()) {
             if (level.getBlockEntity(pos) instanceof MobMagnetBlockEntity magnet) {
-                player.openMenu(magnet, pos);
+                player.openMenu(magnet);
             }
         }
         return InteractionResult.SUCCESS;

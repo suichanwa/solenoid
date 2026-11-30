@@ -6,10 +6,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.transfer.energy.EnergyHandler;
-import net.neoforged.neoforge.transfer.energy.EnergyHandlerUtil;
-import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 import org.jetbrains.annotations.Nullable;
+import team.reborn.energy.api.EnergyStorage;
 
 public class HandCrankGeneratorBlockEntity extends AbstractEmfBlockEntity {
     public static final int CAPACITY = 50000;
@@ -20,7 +18,6 @@ public class HandCrankGeneratorBlockEntity extends AbstractEmfBlockEntity {
 
     private int spin = 0;
 
-    // We allow insert internally via maxInsert=CAPACITY, but we can also just use it as our buffer.
     private final SimpleEnergyHandler energyStorage = new SimpleEnergyHandler(CAPACITY, CAPACITY, TRANSFER_RATE) {
         @Override
         protected void onEnergyChanged(int previousAmount) {
@@ -38,7 +35,7 @@ public class HandCrankGeneratorBlockEntity extends AbstractEmfBlockEntity {
     }
 
     @Override
-    public @Nullable EnergyHandler getEnergyHandler(@Nullable Direction side) {
+    public @Nullable EnergyStorage getEnergyHandler(@Nullable Direction side) {
         return energyStorage;
     }
 
@@ -46,24 +43,19 @@ public class HandCrankGeneratorBlockEntity extends AbstractEmfBlockEntity {
     protected void serverTick(ServerLevel level, BlockPos pos, BlockState state) {
         boolean changed = false;
 
-        // Generate energy if spinning
         if (spin > 0) {
             spin--;
             if (energyStorage.getAmountAsInt() < CAPACITY) {
-                // If it can't accept, we just skip. We use move from an infinite source or just set internal.
-                // Wait, SimpleEnergyHandler might have setAmount?
-                // Let's just move from InfiniteEnergyHandler!
-                EnergyHandlerUtil.move(net.neoforged.neoforge.transfer.energy.InfiniteEnergyHandler.INSTANCE, energyStorage, GENERATION_RATE, null);
+                EnergyHandlerUtil.move(EnergyHandlerUtil.INFINITE_SOURCE, energyStorage, GENERATION_RATE, null);
             }
             changed = true;
         }
 
-        // Push energy to neighbours
         if (energyStorage.getAmountAsInt() > 0) {
             for (Direction dir : Direction.values()) {
                 if (energyStorage.getAmountAsInt() == 0) break;
-                
-                EnergyHandler neighbour = neighbourHandler(level, pos, dir);
+
+                EnergyStorage neighbour = neighbourHandler(level, pos, dir);
                 if (neighbour != null && neighbour != energyStorage) {
                     long moved = EnergyHandlerUtil.move(energyStorage, neighbour, TRANSFER_RATE, null);
                     if (moved > 0) {

@@ -1,7 +1,7 @@
 package com.suiseika.solenoid.energy;
 
 import com.suiseika.solenoid.SolenoidMenus;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -10,7 +10,6 @@ import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
 
 public class CentrifugeMenu extends AbstractContainerMenu implements ISidedMachineMenu {
     private final CentrifugeBlockEntity blockEntity;
@@ -18,9 +17,9 @@ public class CentrifugeMenu extends AbstractContainerMenu implements ISidedMachi
 
     private static final int SLOT_COUNT = 4;
 
-    public CentrifugeMenu(int containerId, Inventory playerInventory, FriendlyByteBuf buffer) {
+    public CentrifugeMenu(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory,
-                (CentrifugeBlockEntity) playerInventory.player.level().getBlockEntity(buffer.readBlockPos()),
+                (CentrifugeBlockEntity) playerInventory.player.level().getBlockEntity(pos),
                 new SimpleContainerData(14));
     }
 
@@ -31,10 +30,10 @@ public class CentrifugeMenu extends AbstractContainerMenu implements ISidedMachi
 
         var handler = blockEntity.getItemHandler();
         // Input vertically centered against the 3-output column (26/44/62 -> center 44).
-        this.addSlot(new ResourceHandlerSlot(handler, handler::set, 0, 48, 44));
-        this.addSlot(new ResourceHandlerSlot(handler, handler::set, 1, 112, 26));
-        this.addSlot(new ResourceHandlerSlot(handler, handler::set, 2, 112, 44));
-        this.addSlot(new ResourceHandlerSlot(handler, handler::set, 3, 112, 62));
+        this.addSlot(new Slot(handler, 0, 48, 44));
+        this.addSlot(new Slot(handler, 1, 112, 26));
+        this.addSlot(new Slot(handler, 2, 112, 44));
+        this.addSlot(new Slot(handler, 3, 112, 62));
 
         addPlayerInventory(playerInventory);
         addDataSlots(data);

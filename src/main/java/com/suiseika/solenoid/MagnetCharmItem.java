@@ -15,31 +15,17 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.transfer.energy.ItemAccessEnergyHandler;
 import org.jetbrains.annotations.Nullable;
-import top.theillusivec4.curios.api.SlotContext;
-import top.theillusivec4.curios.api.type.capability.ICurioItem;
 
 import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Rechargeable neodymium magnet charm. While it sits anywhere in the player's inventory and is
- * toggled active, {@link #inventoryTick} vacuums nearby ground {@link ItemEntity} drops straight
- * into the inventory, draining the stack's EMF buffer (the same
- * {@link SolenoidDataComponents#EMF_ENERGY} component the batteries use, exposed as a Forge-Energy
- * item handler so it charges in the Capacitor). Right-click toggles it; at 0 EMF it auto-switches off.
- *
- * <p>Also wearable in a Curios {@code charm} slot: {@link #curioTick} runs the same vacuum while the
- * charm is worn, so it works whether it sits in the main inventory or a bauble slot.
- *
- * <p>All state mutation is server-authoritative -- {@code inventoryTick} only ever runs with a
- * {@link ServerLevel} in 26.1.x, {@code curioTick} is guarded on {@code level.isClientSide()}, and
- * {@link #use} guards on the player being a {@link ServerPlayer}.
+ * Rechargeable neodymium magnet charm. While active anywhere in the player's inventory,
+ * {@link #inventoryTick} vacuums nearby ground {@link ItemEntity} drops straight into the
+ * inventory, draining EMF. Right-click toggles it; at 0 EMF it auto-switches off.
  */
-public class MagnetCharmItem extends EmfPoweredItem implements ICurioItem {
+public class MagnetCharmItem extends EmfPoweredItem {
     public static final int CAPACITY = 20_000;
     public static final int MAX_TRANSFER = 1_000;
     public static final int RADIUS = 6;
@@ -61,7 +47,6 @@ public class MagnetCharmItem extends EmfPoweredItem implements ICurioItem {
         if (player instanceof ServerPlayer serverPlayer) {
             boolean active = !isActive(stack);
             stack.set(SolenoidDataComponents.ACTIVE.get(), active);
-            // overlay=true renders on the action bar.
             serverPlayer.sendSystemMessage(Component.translatable("message.solenoid.magnet_charm.toggle",
                     active ? Component.translatable("message.solenoid.on").withStyle(ChatFormatting.GREEN)
                            : Component.translatable("message.solenoid.off").withStyle(ChatFormatting.RED)), true);
@@ -77,24 +62,6 @@ public class MagnetCharmItem extends EmfPoweredItem implements ICurioItem {
         }
     }
 
-    /** Curios worn-slot tick: same vacuum while the charm is equipped in a bauble slot. */
-    @Override
-    public void curioTick(SlotContext slotContext, ItemStack stack) {
-        if (slotContext.entity() instanceof Player player && !player.level().isClientSide()) {
-            runVacuum(stack, player);
-        }
-    }
-
-    /** Item must declare it carries a curio capability to become equippable in a slot. */
-    @Override
-    public boolean hasCurioCapability(ItemStack stack) {
-        return true;
-    }
-
-    /**
-     * Server-only vacuum: pulls nearby ground drops into the player's inventory, draining EMF. Shared
-     * by {@link #inventoryTick} (main inventory) and {@link #curioTick} (worn in a Curios slot).
-     */
     private void runVacuum(ItemStack stack, Player player) {
         if (!isActive(stack)) {
             return;
@@ -106,11 +73,9 @@ public class MagnetCharmItem extends EmfPoweredItem implements ICurioItem {
             return;
         }
 
-        // Idle drain regardless of what gets collected.
         energy -= IDLE_COST;
 
         AABB area = player.getBoundingBox().inflate(RADIUS);
-        // Skip items that still have a pickup delay so dropping/throwing items keeps working.
         List<ItemEntity> items = player.level().getEntitiesOfClass(ItemEntity.class, area,
                 e -> e.isAlive() && !e.hasPickUpDelay());
 
@@ -120,7 +85,6 @@ public class MagnetCharmItem extends EmfPoweredItem implements ICurioItem {
             }
             ItemStack drop = itemEntity.getItem();
             int before = drop.getCount();
-            // Inventory#add mutates the stack, shrinking it by however much fit.
             player.getInventory().add(drop);
             if (drop.getCount() < before) {
                 energy -= COST_PER_ITEM;
@@ -152,15 +116,7 @@ public class MagnetCharmItem extends EmfPoweredItem implements ICurioItem {
                 .withStyle(ChatFormatting.AQUA));
     }
 
-    /**
-     * Exposes the stack's EMF buffer as a Forge-Energy item handler so the Capacitor can charge it,
-     * exactly like the batteries. Wired from a {@link RegisterCapabilitiesEvent} listener in the
-     * mod constructor.
-     */
-    public static void registerCapabilities(RegisterCapabilitiesEvent event) {
-        event.registerItem(Capabilities.Energy.ITEM,
-                (stack, access) -> new ItemAccessEnergyHandler(
-                        access, SolenoidDataComponents.EMF_ENERGY.get(), CAPACITY, MAX_TRANSFER),
-                MagnetiteItems.MAGNET_CHARM.get());
+    public static void registerCapabilities() {
+        EmfItemEnergyStorage.register(MagnetiteItems.MAGNET_CHARM.get(), CAPACITY, MAX_TRANSFER);
     }
 }

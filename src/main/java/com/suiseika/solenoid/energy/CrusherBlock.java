@@ -45,7 +45,7 @@ public class CrusherBlock extends BaseEntityBlock {
         if (!level.isClientSide()) {
             BlockEntity be = level.getBlockEntity(pos);
             if (be instanceof CrusherBlockEntity crusher) {
-                player.openMenu(crusher, pos);
+                player.openMenu(crusher);
             }
         }
         return InteractionResult.SUCCESS;

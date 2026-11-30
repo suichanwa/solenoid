@@ -1,10 +1,10 @@
 package com.suiseika.solenoid.energy;
 
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -12,11 +12,8 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.transfer.energy.EnergyHandler;
-import net.neoforged.neoforge.transfer.energy.EnergyHandlerUtil;
-import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jetbrains.annotations.Nullable;
+import team.reborn.energy.api.EnergyStorage;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,14 +21,14 @@ import java.util.List;
 /**
  * Large EMF storage block with configurable sided I/O. Receives EMF into a buffered energy pool
  * based on configured side modes (INPUT, OUTPUT, BOTH, DISABLED), and each tick pushes up to its
- * transfer limit (shared fairly across all output sides) into adjacent Forge-Energy consumers.
+ * transfer limit (shared fairly across all output sides) into adjacent Energy consumers.
  */
-public class CapacitorBlockEntity extends AbstractEmfBlockEntity implements MenuProvider {
+public class CapacitorBlockEntity extends AbstractEmfBlockEntity implements ExtendedMenuProvider<BlockPos> {
     private final int maxTransfer;
     private final Component displayName;
     private final SimpleEnergyHandler handler;
 
-    private final EnergyHandler[] sidedHandlers = new EnergyHandler[6];
+    private final EnergyStorage[] sidedHandlers = new EnergyStorage[6];
 
     /** Stored amount at the end of the previous tick, used to refresh comparators only on change. */
     private int lastEnergy;
@@ -94,7 +91,7 @@ public class CapacitorBlockEntity extends AbstractEmfBlockEntity implements Menu
     }
 
     @Override
-    public @Nullable EnergyHandler getEnergyHandler(@Nullable Direction side) {
+    public @Nullable EnergyStorage getEnergyHandler(@Nullable Direction side) {
         if (side == null) {
             return handler;
         }
@@ -147,7 +144,7 @@ public class CapacitorBlockEntity extends AbstractEmfBlockEntity implements Menu
         }
 
         Direction facing = getFacing();
-        List<EnergyHandler> targets = new ArrayList<>(Direction.values().length);
+        List<EnergyStorage> targets = new ArrayList<>(Direction.values().length);
         for (Direction dir : Direction.values()) {
             RelativeSide relSide = RelativeSide.fromDirection(dir, facing);
             MachineSideMode mode = getSideMode(relSide);
@@ -155,14 +152,12 @@ public class CapacitorBlockEntity extends AbstractEmfBlockEntity implements Menu
                 continue;
             }
 
-            EnergyHandler neighbour = neighbourHandler(level, pos, dir);
+            EnergyStorage neighbour = neighbourHandler(level, pos, dir);
             if (neighbour == null || neighbour == handler) {
                 continue;
             }
 
-            // Always push into pure consumers (machines).
-            // For extractable neighbours (cables, other batteries), only push if we have more energy (flow downhill).
-            if (!canExtract(neighbour) || neighbour.getAmountAsInt() < mine) {
+            if (!EnergyHandlerUtil.canExtract(neighbour) || neighbour.getAmount() < mine) {
                 targets.add(neighbour);
             }
         }
@@ -172,23 +167,14 @@ public class CapacitorBlockEntity extends AbstractEmfBlockEntity implements Menu
 
         int budget = this.maxTransfer;
         int remaining = targets.size();
-        for (EnergyHandler target : targets) {
+        for (EnergyStorage target : targets) {
             if (budget <= 0) {
                 break;
             }
-            // Even share of the remaining budget across the remaining targets.
             int share = Math.max(1, budget / remaining);
             int moved = EnergyHandlerUtil.move(handler, target, share, null);
             budget -= moved;
             remaining--;
-        }
-    }
-
-    /** Simulated extract (rolled back) to classify a neighbour as a producer/storage vs a consumer. */
-    private static boolean canExtract(EnergyHandler neighbour) {
-        try (Transaction transaction = Transaction.openRoot()) {
-            return neighbour.extract(1, transaction) > 0;
-            // No commit() -> close() rolls the simulation back.
         }
     }
 

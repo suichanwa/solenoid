@@ -2,10 +2,10 @@ package com.suiseika.solenoid.energy;
 
 import com.suiseika.solenoid.recipe.CrushingRecipe;
 import com.suiseika.solenoid.recipe.SolenoidRecipes;
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -16,38 +16,18 @@ import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.transfer.energy.EnergyHandler;
-import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
-import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import org.jetbrains.annotations.Nullable;
+import team.reborn.energy.api.EnergyStorage;
 
 import java.util.Optional;
 
-public class CrusherBlockEntity extends AbstractEmfBlockEntity implements MenuProvider {
-    private static class CrusherItemHandler extends ItemStacksResourceHandler {
-        private final CrusherBlockEntity be;
-
-        public CrusherItemHandler(CrusherBlockEntity be) {
-            super(2);
-            this.be = be;
-        }
-
+public class CrusherBlockEntity extends AbstractEmfBlockEntity implements ExtendedMenuProvider<BlockPos> {
+    private final SolenoidItemHandler itemHandler = new SolenoidItemHandler(2) {
         @Override
-        protected void onContentsChanged(int slot, ItemStack stack) {
-            be.setChanged();
+        protected void onContentsChanged() {
+            CrusherBlockEntity.this.setChanged();
         }
-
-        public ItemStack getStack(int slot) {
-            return this.stacks.get(slot);
-        }
-
-        public void setStack(int slot, ItemStack stack) {
-            this.stacks.set(slot, stack);
-            onContentsChanged(slot, stack);
-        }
-    }
-
-    private final CrusherItemHandler itemHandler;
+    };
 
     private final SimpleEnergyHandler energyHandler = new SimpleEnergyHandler(10000, 1000, 0) {
         @Override
@@ -102,7 +82,6 @@ public class CrusherBlockEntity extends AbstractEmfBlockEntity implements MenuPr
 
     public CrusherBlockEntity(BlockPos pos, BlockState state) {
         super(EmfBlocks.CRUSHER_BE.get(), pos, state);
-        this.itemHandler = new CrusherItemHandler(this);
     }
 
     @Override
@@ -131,12 +110,12 @@ public class CrusherBlockEntity extends AbstractEmfBlockEntity implements MenuPr
     }
 
     @Override
-    public ItemStacksResourceHandler getItemHandler() {
+    public SolenoidItemHandler getItemHandler() {
         return itemHandler;
     }
 
     @Override
-    public @Nullable EnergyHandler getEnergyHandler(@Nullable Direction side) {
+    public @Nullable EnergyStorage getEnergyHandler(@Nullable Direction side) {
         return energyHandler;
     }
 
